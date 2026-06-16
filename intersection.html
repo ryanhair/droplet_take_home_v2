@@ -695,11 +695,126 @@
           }
         }
 
-        function render() {
-          const blinkOn = performance.now() % 1000 < 500;
+        // ---------------------------------------------------------------------------
+        // Vehicles: a reusable pool of cars that travel straight through on the two
+        // through lanes of each approach. No physics or collisions yet — this just
+        // establishes traffic moving along the roads.
+        // ---------------------------------------------------------------------------
+        const CAR_LEN = 30,
+          CAR_WID = 16,
+          CAR_SPEED = 140, // world units / second
+          CAR_Z = 9; // lifted slightly off the road so it reads as a car
+
+        // colour -> probability of occurrence
+        const CAR_COLORS = [
+          { c: "#e9ebef", w: 0.35 }, // white
+          { c: "#16181d", w: 0.15 }, // black
+          { c: "#d23b30", w: 0.1 }, // red
+          { c: "#2f9e44", w: 0.1 }, // green
+          { c: "#3b74d2", w: 0.1 }, // blue
+          { c: "#9aa3af", w: 0.15 }, // silver
+          { c: "#e6c020", w: 0.05 }, // yellow
+        ];
+        function pickColor() {
+          let r = Math.random();
+          for (const k of CAR_COLORS) if ((r -= k.w) <= 0) return k.c;
+          return CAR_COLORS[0].c;
+        }
+
+        // Object pool: reuse retired cars; grow only when all are in use.
+        const carPool = [];
+        function acquireCar() {
+          for (const c of carPool) if (!c.active) return c;
+          const c = { active: false, x: 0, y: 0, vx: 0, vy: 0, color: "#fff" };
+          carPool.push(c);
+          return c;
+        }
+
+        // The two through lanes line up across the intersection (world x=±38/±76,
+        // y=±38/±76), so each car follows a straight world-space line.
+        const STREAMS = [
+          { x: 38, y: -FAR, vx: 0, vy: CAR_SPEED }, // northbound
+          { x: 76, y: -FAR, vx: 0, vy: CAR_SPEED },
+          { x: -38, y: FAR, vx: 0, vy: -CAR_SPEED }, // southbound
+          { x: -76, y: FAR, vx: 0, vy: -CAR_SPEED },
+          { x: -FAR, y: -38, vx: CAR_SPEED, vy: 0 }, // eastbound
+          { x: -FAR, y: -76, vx: CAR_SPEED, vy: 0 },
+          { x: FAR, y: 38, vx: -CAR_SPEED, vy: 0 }, // westbound
+          { x: FAR, y: 76, vx: -CAR_SPEED, vy: 0 },
+        ];
+        const spawnTimers = STREAMS.map(() => Math.random() * 2);
+
+        function updateCars(dt) {
+          for (let i = 0; i < STREAMS.length; i++) {
+            spawnTimers[i] -= dt;
+            if (spawnTimers[i] <= 0) {
+              const s = STREAMS[i],
+                car = acquireCar();
+              car.active = true;
+              car.x = s.x;
+              car.y = s.y;
+              car.vx = s.vx;
+              car.vy = s.vy;
+              car.color = pickColor();
+              spawnTimers[i] = 1.4 + Math.random() * 1.8;
+            }
+          }
+          const lim = FAR + CAR_LEN;
+          for (const c of carPool) {
+            if (!c.active) continue;
+            c.x += c.vx * dt;
+            c.y += c.vy * dt;
+            if (c.x < -lim || c.x > lim || c.y < -lim || c.y > lim)
+              c.active = false; // retire -> back to the pool
+          }
+        }
+
+        function drawCars() {
+          for (const c of carPool) {
+            if (!c.active) continue;
+            const sp = Math.hypot(c.vx, c.vy) || 1;
+            const ax = c.vx / sp,
+              ay = c.vy / sp, // unit vector along travel
+              px = -ay,
+              py = ax, // perpendicular (across)
+              hl = CAR_LEN / 2,
+              hw = CAR_WID / 2;
+            const corners = [
+              [c.x + ax * hl + px * hw, c.y + ay * hl + py * hw],
+              [c.x + ax * hl - px * hw, c.y + ay * hl - py * hw],
+              [c.x - ax * hl - px * hw, c.y - ay * hl - py * hw],
+              [c.x - ax * hl + px * hw, c.y - ay * hl + py * hw],
+            ];
+            ctx.beginPath();
+            corners.forEach(([x, y], i) => {
+              const p = project(x, y, CAR_Z);
+              i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = c.color;
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = "rgba(0,0,0,.35)";
+            ctx.stroke();
+          }
+        }
+
+        // ---------------------------------------------------------------------------
+        // Game loop
+        // ---------------------------------------------------------------------------
+        let lastFrame = performance.now();
+        function render(now) {
+          now = now || performance.now();
+          const dt = Math.min(0.05, (now - lastFrame) / 1000); // clamp big gaps
+          lastFrame = now;
+          const blinkOn = now % 1000 < 500;
+
           ctx.clearRect(0, 0, W, H);
           drawGround();
           drawMarkings();
+
+          updateCars(dt);
+          drawCars();
 
           // draw poles far-to-near so nearer signals overlap farther ones correctly
           const order = Object.keys(signals).sort(
