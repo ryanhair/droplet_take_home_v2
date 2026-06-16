@@ -730,19 +730,52 @@
           return c;
         }
 
+        // Per-approach probability that a car in the inner ("left") through lane
+        // pulls into the left-turn lane. Configurable via the API.
+        const leftTurnChance = { north: 0.2, south: 0.2, east: 0.2, west: 0.2 };
+
         // The two through lanes line up across the intersection (world x=±38/±76,
-        // y=±38/±76), so each car follows a straight world-space line.
+        // y=±38/±76), so each car follows a straight world-space line. `base` is
+        // the lateral coordinate (x for N/S, y for E/W); `inner` marks the left of
+        // the two through lanes — the one that may merge into the left-turn lane.
+        // `approach` matches the signal naming (the leg the traffic faces).
         const STREAMS = [
-          { x: 38, y: -FAR, vx: 0, vy: CAR_SPEED }, // northbound
-          { x: 76, y: -FAR, vx: 0, vy: CAR_SPEED },
-          { x: -38, y: FAR, vx: 0, vy: -CAR_SPEED }, // southbound
-          { x: -76, y: FAR, vx: 0, vy: -CAR_SPEED },
-          { x: -FAR, y: -38, vx: CAR_SPEED, vy: 0 }, // eastbound
-          { x: -FAR, y: -76, vx: CAR_SPEED, vy: 0 },
-          { x: FAR, y: 38, vx: -CAR_SPEED, vy: 0 }, // westbound
-          { x: FAR, y: 76, vx: -CAR_SPEED, vy: 0 },
+          { x: 38, y: -FAR, vx: 0, vy: CAR_SPEED, approach: "south", inner: true, axis: "x", base: 38 }, // northbound
+          { x: 76, y: -FAR, vx: 0, vy: CAR_SPEED, approach: "south", inner: false, axis: "x", base: 76 },
+          { x: -38, y: FAR, vx: 0, vy: -CAR_SPEED, approach: "north", inner: true, axis: "x", base: -38 }, // southbound
+          { x: -76, y: FAR, vx: 0, vy: -CAR_SPEED, approach: "north", inner: false, axis: "x", base: -76 },
+          { x: -FAR, y: -38, vx: CAR_SPEED, vy: 0, approach: "west", inner: true, axis: "y", base: -38 }, // eastbound
+          { x: -FAR, y: -76, vx: CAR_SPEED, vy: 0, approach: "west", inner: false, axis: "y", base: -76 },
+          { x: FAR, y: 38, vx: -CAR_SPEED, vy: 0, approach: "east", inner: true, axis: "y", base: 38 }, // westbound
+          { x: FAR, y: 76, vx: -CAR_SPEED, vy: 0, approach: "east", inner: false, axis: "y", base: 76 },
         ];
         const spawnTimers = STREAMS.map(() => Math.random() * 2);
+
+        // Lateral position of a merging car: holds `base` until LC_START, then
+        // smoothly slides to 0 (the left-turn lane) by LC_END, before the stop line.
+        const LC_START = 300,
+          LC_END = 160;
+        function laneChangeLat(d, base) {
+          if (d >= LC_START) return base;
+          if (d <= LC_END) return 0;
+          const t = (LC_START - d) / (LC_START - LC_END);
+          return base * (1 - t * t * (3 - 2 * t)); // smoothstep
+        }
+
+        // Left turn: after merging to the centre, a car follows a 90° arc onto the
+        // inner lane of the cross street. One config per approach (rotations of the
+        // same quarter circle): arc centre, start/end angle, and exit velocity.
+        const TURN_R = 100, // turn radius
+          TURN_OFF = 38, // exit-lane offset from the road centre
+          TURN_DA = TURN_R - TURN_OFF, // begin the arc this far ahead of centre
+          TURN_W = CAR_SPEED / TURN_R, // angular speed (rad/s)
+          HP = Math.PI / 2;
+        const TURNS = {
+          south: { cx: -TURN_R, cy: -TURN_DA, t0: 0, t1: HP, evx: -CAR_SPEED, evy: 0 },
+          north: { cx: TURN_R, cy: TURN_DA, t0: 2 * HP, t1: 3 * HP, evx: CAR_SPEED, evy: 0 },
+          west: { cx: -TURN_DA, cy: TURN_R, t0: 3 * HP, t1: 4 * HP, evx: 0, evy: CAR_SPEED },
+          east: { cx: TURN_DA, cy: -TURN_R, t0: HP, t1: 2 * HP, evx: 0, evy: -CAR_SPEED },
+        };
 
         function updateCars(dt) {
           for (let i = 0; i < STREAMS.length; i++) {
@@ -755,15 +788,56 @@
               car.y = s.y;
               car.vx = s.vx;
               car.vy = s.vy;
+              car.hx = s.vx;
+              car.hy = s.vy;
+              car.axis = s.axis;
+              car.base = s.base;
               car.color = pickColor();
+              car.turning =
+                s.inner && Math.random() < leftTurnChance[s.approach];
+              car.cfg = car.turning ? TURNS[s.approach] : null;
+              car.phase = 0; // 0 = approach/merge, 1 = arc, 2 = exit
               spawnTimers[i] = 1.4 + Math.random() * 1.8;
             }
           }
           const lim = FAR + CAR_LEN;
           for (const c of carPool) {
             if (!c.active) continue;
-            c.x += c.vx * dt;
-            c.y += c.vy * dt;
+            const px = c.x,
+              py = c.y;
+            if (!c.turning) {
+              c.x += c.vx * dt;
+              c.y += c.vy * dt;
+            } else if (c.phase === 0) {
+              // straight toward the centre, merging into the left-turn lane
+              c.x += c.vx * dt;
+              c.y += c.vy * dt;
+              const sp = Math.hypot(c.vx, c.vy) || 1;
+              const d = -(c.x * c.vx + c.y * c.vy) / sp; // distance ahead of centre
+              if (c.axis === "x") c.x = laneChangeLat(d, c.base);
+              else c.y = laneChangeLat(d, c.base);
+              if (d <= TURN_DA) {
+                c.phase = 1;
+                c.theta = c.cfg.t0;
+              }
+            } else if (c.phase === 1) {
+              // sweep the 90° arc onto the cross street
+              c.theta += TURN_W * dt;
+              if (c.theta >= c.cfg.t1) {
+                c.theta = c.cfg.t1;
+                c.vx = c.cfg.evx;
+                c.vy = c.cfg.evy;
+                c.phase = 2;
+              }
+              c.x = c.cfg.cx + TURN_R * Math.cos(c.theta);
+              c.y = c.cfg.cy + TURN_R * Math.sin(c.theta);
+            } else {
+              // straight out along the cross street
+              c.x += c.vx * dt;
+              c.y += c.vy * dt;
+            }
+            c.hx = c.x - px; // heading from real motion (angles through the turn)
+            c.hy = c.y - py;
             if (c.x < -lim || c.x > lim || c.y < -lim || c.y > lim)
               c.active = false; // retire -> back to the pool
           }
@@ -772,9 +846,16 @@
         function drawCars() {
           for (const c of carPool) {
             if (!c.active) continue;
-            const sp = Math.hypot(c.vx, c.vy) || 1;
-            const ax = c.vx / sp,
-              ay = c.vy / sp, // unit vector along travel
+            let hx = c.hx,
+              hy = c.hy,
+              m = Math.hypot(hx, hy);
+            if (m < 1e-4) {
+              hx = c.vx;
+              hy = c.vy;
+              m = Math.hypot(hx, hy) || 1;
+            }
+            const ax = hx / m,
+              ay = hy / m, // unit vector along travel
               px = -ay,
               py = ax, // perpendicular (across)
               hl = CAR_LEN / 2,
@@ -845,6 +926,13 @@
             if (group !== "through" && group !== "left")
               throw new Error(`unknown group "${group}" (through|left)`);
             signals[approach][group] = state;
+            return api;
+          },
+          setLeftTurnChance(approach, chance) {
+            assertApproach(approach);
+            if (typeof chance !== "number" || chance < 0 || chance > 1)
+              throw new Error(`chance must be a number in [0, 1], got ${chance}`);
+            leftTurnChance[approach] = chance;
             return api;
           },
         };
