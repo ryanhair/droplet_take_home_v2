@@ -5,10 +5,19 @@ four-way traffic intersection (see `INTERSECTION.md` for the original prompt,
 `README.md` for the challenge framing). The implementation is a `<canvas>`
 simulation rendered in a slightly-oblique top-down 3D view.
 
-> **Hard rule: never touch `traffic_controller.js`.** The user implements the
-> traffic controller themselves. Do not create, edit, overwrite, or "stub" it,
-> even when a task seems to call for controller logic. Everything an agent needs
-> to do can be done in `intersection.js` and exposed through the public API.
+> **ACTIVE WORK — read `PLAN.md` first.** We are mid-migration from plain JS
+> (`intersection.js`, `cars.js`, `traffic_controller.js`) to a TypeScript,
+> component-based architecture run via Bun. `PLAN.md` is the authoritative build
+> spec; `CONTEXT.md` is the glossary; `docs/adr/` holds the decisions. The
+> sections below describe the **current (pre-migration) JS code**, which is the
+> reference implementation for the geometry/rendering being ported. Once the
+> migration lands, this file gets rewritten to describe the TS architecture.
+
+> **Ownership:** the user personally owns (and writes) two things — the
+> `traffic_controller` signal-timing policy, and **car movement** (`Cars.update`
+> + `Cars.demand`). Agents may *stub* both (an interface + a `// TODO(you)`
+> marker) but must not implement their logic. Everything else is fair game. (An
+> earlier hard rule blocking `traffic_controller.js` has been lifted.)
 
 ## Files
 
@@ -21,9 +30,9 @@ simulation rendered in a slightly-oblique top-down 3D view.
   (`FAR`, `project`, `ctx`); the render loop calls `updateCars`/`drawCars` and
   the API mutates `leftTurnChance`/`rightTurnChance`. These files share global
   scope (plain `<script>`s, no modules), so load order matters.
-- `traffic_controller.js` — **the user's file; off-limits to agents (see the
-  hard rule above).** Where the user will implement the external signal
-  controller themselves, driving the sim only through `window.intersection`.
+- `traffic_controller.js` — the external signal controller. The user owns its
+  **policy logic** (see the Ownership note above); agents may stub the interface
+  but not implement it. Drives the sim only through `window.intersection`.
 - `.gstack/` — local tooling state, git-ignored.
 
 ## Running / viewing
@@ -151,8 +160,8 @@ The sim is the "world"; the controller is separate. Currently:
   step, and the reason the indicator dots exist.)
 - `traffic_controller.js` is empty — the spec's signal behavior (timer-driven
   changes, opposing left-turn phasing, vehicle sensors, a pedestrian walk
-  phase) belongs there, but **the user owns that file** (do not write it for
-  them). It will drive the sim via the API.
+  phase) is the user's to write (policy ownership; agents stub only). It drives
+  the sim via the public API.
 
 ## Conventions
 

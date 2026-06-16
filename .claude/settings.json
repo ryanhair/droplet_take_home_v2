@@ -1,15 +1,1 @@
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "jq -r '.tool_input.file_path // empty' | { read -r f; case \"$f\" in */traffic_controller.js|traffic_controller.js) echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"traffic_controller.js is owned by the user and must not be edited by agents (see CLAUDE.md).\"}}';; esac; }"
-          }
-        ]
-      }
-    ]
-  }
-}
+{}
