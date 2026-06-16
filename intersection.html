@@ -62,10 +62,22 @@
   // Scene geometry (world units; ground is z=0 plane, +y = north, +x = east)
   // ---------------------------------------------------------------------------
   const LANE   = 38;            // lane width
-  const N_LANE = 4;             // lanes per approach (left, straight, straight, right)
-  const HALF   = LANE * N_LANE; // 152: half road width
+  const HALF   = 133;           // intersection-box half width (= 2 through + right-turn lane)
   const FAR    = 540;           // how far approaches extend from center
-  const POLE_H = 95;            // signal pole height
+  const TAPER  = 336;           // halfway point: center lane ends, turn lanes form
+  const RAMP_N = 312, RAMP_F = 360; // right-turn taper ramp (near / far end of the diagonal)
+
+  // Mast-arm signals: a post on the driver's left, an arched arm across the
+  // street, heads hanging over each approach lane (authored in leg-local d/s/z).
+  const POST_S = -105, POST_D = HALF + 8;  // post foot: far-left corner, near side
+  const POST_TOP_Z = 120, ARCH = 16;       // arm attach height + mid-span arch rise
+  const ARM_END_S = 142;                    // arm reaches just past the right-turn lane
+  const HEAD_DROP = 8, HEAD_W = 8, HEAD_H = 40;
+  const HEADS = [                           // one head per approach lane
+    { s: 0, kind: "left" }, { s: 38, kind: "round" },
+    { s: 76, kind: "round" }, { s: 114, kind: "round" },
+  ];
+  const POLE_H = POST_TOP_Z + ARCH;         // tallest signal point (for view fit)
 
   // ---------------------------------------------------------------------------
   // Camera: pinhole, tilted `TILT` degrees off straight-down (mostly top-down).
@@ -115,14 +127,18 @@
     computeFit();
   }
 
-  // Find a scale + offset so the whole scene (road extents + pole tops) fits.
+  // Find a scale + offset so the whole scene (road extents + signal tops) fits.
   function computeFit() {
     const pts = [];
     const e = FAR;
-    // road far corners + intersection corners, at ground and at pole height
+    // ground extent: road ends + intersection corners (z = 0)
     for (const x of [-e, e, -HALF, HALF])
       for (const y of [-e, e, -HALF, HALF])
-        for (const z of [0, POLE_H]) pts.push([x, y, z]);
+        pts.push([x, y, 0]);
+    // tall signal structures only exist near the intersection
+    for (const x of [-HALF, HALF])
+      for (const y of [-HALF, HALF])
+        pts.push([x, y, POLE_H]);
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const [x, y, z] of pts) {
@@ -151,22 +167,6 @@
     ctx.closePath();
     ctx.fillStyle = color;
     ctx.fill();
-  }
-
-  // Draw a ground line between two world points; width in world units.
-  function line(p1, p2, color, worldWidth, dash) {
-    const a = project(p1[0], p1[1], 0);
-    const b = project(p2[0], p2[1], 0);
-    const midDepth = (a.depth + b.depth) / 2;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(0.6, worldWidth * pxAt(midDepth));
-    ctx.setLineDash(dash || []);
-    ctx.lineCap = dash ? "butt" : "round";
-    ctx.stroke();
-    ctx.setLineDash([]);
   }
 
   // Draw a lane-marking arrow on the ground at world `pos`, traveling along `u`.
@@ -215,18 +215,76 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Approaches (where traffic arrives + which lanes/signals belong to them)
+  // Approach legs.  Each leg has an outward axis (center -> road end) and a
+  // "side" axis pointing toward the approach (right-hand) side.  All lane
+  // geometry is authored ONCE in leg-local (d, s) coords and drawn for every
+  // leg:  d = distance from center along the leg, s = lateral offset
+  // (s ≈ 0 is the median, +s = approach side, -s = departing side).
   // ---------------------------------------------------------------------------
-  // Lane centers run from nearest-center (left turn) outward to edge (right turn).
-  const LANE_C = [19, 57, 95, 133]; // = LANE*(i+0.5)
-  const TYPES  = ["left", "straight", "straight", "right"];
-
-  const approaches = {
-    south: { dir: [0, 1],  lanes: LANE_C.map(c => [c, -(HALF + 60)]),  pole: [HALF + 26, -(HALF + 26)] },
-    north: { dir: [0, -1], lanes: LANE_C.map(c => [-c, HALF + 60]),    pole: [-(HALF + 26), HALF + 26] },
-    west:  { dir: [1, 0],  lanes: LANE_C.map(c => [-(HALF + 60), -c]), pole: [-(HALF + 26), -(HALF + 26)] },
-    east:  { dir: [-1, 0], lanes: LANE_C.map(c => [HALF + 60, c]),     pole: [HALF + 26, HALF + 26] },
+  const LEGS = {
+    south: { out: [0, -1], side: [1, 0] },
+    north: { out: [0, 1],  side: [-1, 0] },
+    east:  { out: [1, 0],  side: [0, 1] },
+    west:  { out: [-1, 0], side: [0, -1] },
   };
+  const legXY = (leg, d, s) => {
+    const L = LEGS[leg];
+    return [L.out[0] * d + L.side[0] * s, L.out[1] * d + L.side[1] * s];
+  };
+  const polePos   = leg => legXY(leg, POST_D, POST_S);            // signal post foot (for depth sort)
+  const travelDir = leg => [-LEGS[leg].out[0], -LEGS[leg].out[1]]; // toward the intersection
+
+  // Lane markings (authored in (d, s); drawn for all four legs).
+  const DASH_W = [20, 18], DASH_Y = [16, 15];
+  const WHITE = "#e6e9ee", LANE_WHITE = "#d7dbe0", YELLOW = "#e9c000";
+
+  // Lead-in line where the shared center lane ends: an S-curve that starts at
+  // the right edge of the shared lane (s=+19) going straight, eases into ~45°
+  // as it crosses left toward the intersection, then eases back to straight at
+  // the median (s=-19, now the left-turn side).  smoothstep -> zero slope at the
+  // ends, steepest in the middle; L is tuned so that middle slope is exactly 45°
+  // (lateral span 38 over L=57 => max |ds/dd| = 1).
+  const LEADIN = (() => {
+    const L = 57, pts = [];
+    for (let i = 0; i <= 16; i++) {
+      const p = i / 16, ease = 3 * p * p - 2 * p * p * p;
+      pts.push([TAPER - L * p, 19 - 38 * ease]);
+    }
+    return pts;
+  })();
+
+  const MARKINGS = [
+    // --- departing side: 2 through lanes (no turn lanes) ---
+    { pts: [[HALF, -95], [FAR, -95]], c: WHITE, w: 3 },                 // outer edge
+    { pts: [[HALF, -57], [FAR, -57]], c: LANE_WHITE, w: 3, dash: DASH_W }, // lane divider
+    // --- shared center turn lane (far half): solid yellow outside, dashed inside ---
+    { pts: [[TAPER, -19], [FAR, -19]], c: YELLOW, w: 3 },
+    { pts: [[TAPER, -13], [FAR, -13]], c: YELLOW, w: 2.4, dash: DASH_Y },
+    { pts: [[TAPER,  13], [FAR,  13]], c: YELLOW, w: 2.4, dash: DASH_Y },
+    { pts: [[TAPER,  19], [FAR,  19]], c: YELLOW, w: 3 },
+    // --- near half: center lane has ended -> double-yellow median ---
+    { pts: [[HALF, -21], [TAPER, -21]], c: YELLOW, w: 2.6 },
+    { pts: [[HALF, -17], [TAPER, -17]], c: YELLOW, w: 2.6 },
+    // --- approach: divider between the two through lanes (full length) ---
+    { pts: [[HALF, 57], [FAR, 57]], c: LANE_WHITE, w: 3, dash: DASH_W },
+    // --- near half: left-turn lane splits off the inner lane ---
+    { pts: [[HALF, 19], [TAPER, 19]], c: LANE_WHITE, w: 3, dash: DASH_W },
+    // --- lead-in line: shared lane's right edge sweeps left to the median ---
+    { pts: LEADIN, c: YELLOW, w: 3 },
+    // --- east edge: tapers outward near the intersection to add the right-turn lane ---
+    { pts: [[HALF, 133], [RAMP_N, 133], [RAMP_F, 95], [FAR, 95]], c: WHITE, w: 3 },
+    // --- near half: right-turn lane divider ---
+    { pts: [[HALF, 95], [RAMP_N, 95]], c: LANE_WHITE, w: 3, dash: DASH_W },
+    // --- stop line across the four approach lanes ---
+    { pts: [[HALF, -19], [HALF, 133]], c: "#f2f2f2", w: 7 },
+  ];
+
+  // Lane arrows near the stop line: left | through | through | right.
+  const ARROWS  = [{ s: 0, t: "left" }, { s: 38, t: "straight" }, { s: 76, t: "straight" }, { s: 114, t: "right" }];
+  const ARROW_D = 182;
+
+  // Pavement outline: departing side + approach side + the right-turn bulge.
+  const PAVE = [[HALF, -95], [FAR, -95], [FAR, 95], [RAMP_F, 95], [RAMP_N, 133], [HALF, 133]];
 
   // ---------------------------------------------------------------------------
   // Signal state + drawing
@@ -253,16 +311,6 @@
     if (state === "yellow") return "yellow";
     if (state === "flashing-yellow") return blinkOn ? "yellow" : null;
     return null;
-  }
-
-  function roundRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
   }
 
   function drawLamp(cx, cy, r, color, lit) {
@@ -302,50 +350,79 @@
 
   // Draw one approach's signal: vertical pole + a through head and a left head,
   // billboarded (screen-aligned) at the projected pole top so lamps stay readable.
+  // leg-local (d, s, z) -> screen, and a short segment stroke.
+  const proj3 = (leg, d, s, z) => { const [x, y] = legXY(leg, d, s); return project(x, y, z); };
+  function strokeSeg(a, b, color, w) {
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.stroke();
+  }
+  const CAM = [0, -D * SINB, D * COSB];          // camera world position (see project())
+  const armZ = p => POST_TOP_Z + ARCH * Math.sin(Math.PI * p); // arch profile along the arm
+
   function drawSignal(app, blinkOn) {
-    const a = approaches[app];
-    const base = project(a.pole[0], a.pole[1], 0);
-    const top  = project(a.pole[0], a.pole[1], POLE_H);
-    const r = Math.max(5, 11 * pxAt(top.depth)); // lamp radius scaled by distance
-    const gap = r * 2.35;
-
-    // pole
-    ctx.beginPath();
-    ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y);
-    ctx.strokeStyle = "#3b4049";
-    ctx.lineWidth = Math.max(2, 6 * pxAt(top.depth));
-    ctx.lineCap = "round";
-    ctx.stroke();
-
+    const out = LEGS[app].out;
     const sig = signals[app];
+    const w0  = Math.max(2, 7 * pxAt(proj3(app, POST_D, POST_S, POST_TOP_Z).depth));
 
-    // ---- through head (3 round lamps, stacked above the pole top) ----
-    const thx = top.x, thBottom = top.y - r * 0.6;
-    const thCy = thBottom - gap;            // middle lamp
-    const housingW = r * 2.5, housingH = gap * 2 + r * 2.2;
-    ctx.fillStyle = "#0c0d10"; ctx.strokeStyle = "#000"; ctx.lineWidth = 1;
-    roundRect(thx - housingW / 2, thCy - gap - r * 1.1, housingW, housingH, r * 0.5);
-    ctx.fill();
-    const tLit = litColor(sig.through, blinkOn);
-    drawLamp(thx, thCy - gap, r, "red",    tLit === "red");
-    drawLamp(thx, thCy,       r, "yellow", tLit === "yellow");
-    drawLamp(thx, thCy + gap, r, "green",  tLit === "green");
+    // post + arched mast arm spanning the street
+    strokeSeg(proj3(app, POST_D, POST_S, 0), proj3(app, POST_D, POST_S, POST_TOP_Z), "#717987", w0);
+    ctx.beginPath();
+    const N = 16;
+    for (let i = 0; i <= N; i++) {
+      const p = i / N, s = POST_S + (ARM_END_S - POST_S) * p;
+      const q = proj3(app, POST_D, s, armZ(p));
+      i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y);
+    }
+    ctx.strokeStyle = "#717987"; ctx.lineWidth = w0 * 0.8;
+    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
 
-    // ---- left-turn head (3 arrow lamps, to the left of the through head) ----
-    const lx = thx - housingW / 2 - r * 1.7;
-    ctx.fillStyle = "#0c0d10";
-    roundRect(lx - r * 1.25, thCy - gap - r * 1.1, r * 2.5, housingH, r * 0.5);
-    ctx.fill();
-    const lLit = litColor(sig.left, blinkOn);
-    drawArrowGlyph(lx, thCy - gap, r, "red",    lLit === "red",    a.dir);
-    drawArrowGlyph(lx, thCy,       r, "yellow", lLit === "yellow", a.dir);
-    drawArrowGlyph(lx, thCy + gap, r, "green",  lLit === "green",  a.dir);
+    // a head hanging over each approach lane
+    for (const h of HEADS) {
+      const p = (h.s - POST_S) / (ARM_END_S - POST_S);
+      const aZ = armZ(p), topZ = aZ - HEAD_DROP, midZ = topZ - HEAD_H / 2;
 
-    // small label
-    ctx.fillStyle = "#aeb6c2";
-    ctx.font = `${Math.max(9, r * 1.1)}px system-ui`;
-    ctx.textAlign = "center";
-    ctx.fillText(app[0].toUpperCase(), thx, thCy + gap + r * 2.6);
+      strokeSeg(proj3(app, POST_D, h.s, aZ), proj3(app, POST_D, h.s, topZ),
+                "#2c3038", Math.max(1.2, 3.5 * pxAt(proj3(app, POST_D, h.s, topZ).depth)));
+
+      // housing as a 3-D quad facing the approach (foreshortens when off-axis)
+      const hw = HEAD_W / 2;
+      const corners = [
+        proj3(app, POST_D, h.s - hw, topZ), proj3(app, POST_D, h.s + hw, topZ),
+        proj3(app, POST_D, h.s + hw, topZ - HEAD_H), proj3(app, POST_D, h.s - hw, topZ - HEAD_H),
+      ];
+      ctx.beginPath();
+      corners.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+      ctx.closePath(); ctx.fillStyle = "#0c0d10"; ctx.fill();
+
+      // tiny state indicator on top of the bar, directly above this head — always
+      // drawn (not facing-culled) so every signal's state is readable from above
+      const state = h.kind === "left" ? sig.left : sig.through;
+      const ind = proj3(app, POST_D, h.s, aZ + 4);
+      const ri = Math.max(1.4, 2.4 * pxAt(ind.depth));
+      if (state === "flashing-yellow") drawLamp(ind.x, ind.y, ri, "yellow", blinkOn);
+      else drawLamp(ind.x, ind.y, ri, state, true);
+
+      // only show the head's face lamps when it faces the camera
+      const [hx, hy] = legXY(app, POST_D, h.s);
+      const facing = (out[0] * (CAM[0] - hx) + out[1] * (CAM[1] - hy)) / Math.hypot(CAM[0] - hx, CAM[1] - hy);
+      if (facing <= 0.25) continue;
+
+      const r = Math.max(3, HEAD_W * 0.4 * pxAt(proj3(app, POST_D, h.s, midZ).depth));
+      const gap = HEAD_H * 0.30;
+      const red = proj3(app, POST_D, h.s, midZ + gap);
+      const yel = proj3(app, POST_D, h.s, midZ);
+      const grn = proj3(app, POST_D, h.s, midZ - gap);
+      const lit = litColor(state, blinkOn);
+      if (h.kind === "left") {
+        drawArrowGlyph(red.x, red.y, r, "red",    lit === "red",    out);
+        drawArrowGlyph(yel.x, yel.y, r, "yellow", lit === "yellow", out);
+        drawArrowGlyph(grn.x, grn.y, r, "green",  lit === "green",  out);
+      } else {
+        drawLamp(red.x, red.y, r, "red",    lit === "red");
+        drawLamp(yel.x, yel.y, r, "yellow", lit === "yellow");
+        drawLamp(grn.x, grn.y, r, "green",  lit === "green");
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -356,46 +433,47 @@
     ctx.fillStyle = "#33502f";
     ctx.fillRect(0, 0, W, H);
 
-    // asphalt: vertical + horizontal road slabs
-    fillQuad([[-HALF, -FAR], [HALF, -FAR], [HALF, FAR], [-HALF, FAR]], "#393d44");
-    fillQuad([[-FAR, -HALF], [-FAR, HALF], [FAR, HALF], [FAR, -HALF]], "#393d44");
+    // intersection box
+    fillQuad([[-HALF, -HALF], [HALF, -HALF], [HALF, HALF], [-HALF, HALF]], "#393d44");
+
+    // four approach legs (each a tapered pavement polygon)
+    for (const leg in LEGS) {
+      ctx.beginPath();
+      PAVE.forEach(([d, s], i) => {
+        const [wx, wy] = legXY(leg, d, s);
+        const p = project(wx, wy, 0);
+        i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "#393d44";
+      ctx.fill();
+    }
+  }
+
+  // Draw a polyline authored in leg-local (d, s) coords.
+  function legLine(leg, pts, color, worldWidth, dash) {
+    let depthSum = 0;
+    ctx.beginPath();
+    pts.forEach(([d, s], i) => {
+      const [wx, wy] = legXY(leg, d, s);
+      const p = project(wx, wy, 0);
+      depthSum += p.depth;
+      i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(0.6, worldWidth * pxAt(depthSum / pts.length));
+    ctx.setLineDash(dash || []);
+    ctx.lineCap = dash ? "butt" : "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 
   function drawMarkings() {
-    const segV = [[-FAR, -HALF], [HALF, FAR]];   // vertical road: south + north segments (y ranges)
-    const segH = [[-FAR, -HALF], [HALF, FAR]];   // horizontal road segments (x ranges)
-    const dash = [20, 18];
-
-    // vertical road (lines run along y, at fixed x), per approach segment
-    for (const [y0, y1] of [[HALF, FAR], [-FAR, -HALF]]) {
-      // center double-yellow
-      line([-3, y0], [-3, y1], "#e9c000", 3);
-      line([ 3, y0], [ 3, y1], "#e9c000", 3);
-      // lane separators (dashed white)
-      for (const x of [38, 76, 114, -38, -76, -114]) line([x, y0], [x, y1], "#d7dbe0", 3.4, dash);
-      // outer edges (solid white)
-      line([-HALF, y0], [-HALF, y1], "#e6e9ee", 3.2);
-      line([ HALF, y0], [ HALF, y1], "#e6e9ee", 3.2);
-    }
-    // horizontal road (lines run along x, at fixed y)
-    for (const [x0, x1] of [[HALF, FAR], [-FAR, -HALF]]) {
-      line([x0, -3], [x1, -3], "#e9c000", 3);
-      line([x0,  3], [x1,  3], "#e9c000", 3);
-      for (const y of [38, 76, 114, -38, -76, -114]) line([x0, y], [x1, y], "#d7dbe0", 3.4, dash);
-      line([x0, -HALF], [x1, -HALF], "#e6e9ee", 3.2);
-      line([x0,  HALF], [x1,  HALF], "#e6e9ee", 3.2);
-    }
-
-    // stop lines (one per approach, just outside the intersection box)
-    line([0, -HALF], [HALF, -HALF], "#f2f2f2", 7);    // south
-    line([-HALF, HALF], [0, HALF], "#f2f2f2", 7);     // north
-    line([-HALF, -HALF], [-HALF, 0], "#f2f2f2", 7);   // west
-    line([HALF, 0], [HALF, HALF], "#f2f2f2", 7);      // east
-
-    // turn arrows
-    for (const key in approaches) {
-      const a = approaches[key];
-      a.lanes.forEach((pos, i) => arrow(pos, a.dir, TYPES[i]));
+    for (const leg in LEGS) {
+      for (const m of MARKINGS) legLine(leg, m.pts, m.c, m.w, m.dash);
+      const u = travelDir(leg);
+      for (const a of ARROWS) arrow(legXY(leg, ARROW_D, a.s), u, a.t);
     }
   }
 
@@ -407,8 +485,7 @@
 
     // draw poles far-to-near so nearer signals overlap farther ones correctly
     const order = Object.keys(signals).sort(
-      (p, q) => project(approaches[q].pole[0], approaches[q].pole[1], 0).depth
-              - project(approaches[p].pole[0], approaches[p].pole[1], 0).depth
+      (p, q) => project(...polePos(q), 0).depth - project(...polePos(p), 0).depth
     );
     for (const app of order) drawSignal(app, blinkOn);
 
