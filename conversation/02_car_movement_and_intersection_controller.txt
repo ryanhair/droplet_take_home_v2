@@ -874,7 +874,7 @@
   - The env reported "not a git repo" but there's a .git/ directory here; I made
   no commits (per your conventions, I commit only when asked).
 
-✻ Cooked for 10m 28s
+✻ Churned for 10m 28s
 
 ※ recap: Migrated the traffic-intersection sim from plain JS to a TypeScript component architecture per PLAN.md; build is complete, typechecks clean, and renders correctly. Next: you write the car movement and signal-timing policy logic in the stubbed files.
 
@@ -929,7 +929,7 @@
   and demand. Until then, right turns are correctly modeled as a car maneuver,
   not a movement.
 
-✻ Baked for 30s
+✻ Sautéed for 30s
 
 ❯ Perfect, that makes sense. Right turns are treated as the same phase as       
   straight, so it doesn't get its own phase.                                    
@@ -941,7 +941,7 @@
   no-turn-on-red phase). Until then, Through | Left covers every distinct signal
   state the intersection actually has.
 
-✻ Churned for 8s
+✻ Crunched for 8s
 
 ※ recap: Migrated the intersection sim from plain JS to a component-based TypeScript architecture per PLAN.md; the build is done, typechecks clean, and renders correctly. Next: you write the car-movement and traffic-controller logic, which are stubbed.
 
@@ -994,7 +994,7 @@
   plumb it through IntersectionApi + intersection.ts — leaving the actual
   spawn/advance logic in update() to you. Want me to do that part?
 
-✻ Crunched for 44s
+✻ Cogitated for 44s
 
 ❯ With Cars, I have access to the Scene, can I get the width/height of the      
   scene in order to spawn cars at the correct boundaries?                       
@@ -1040,7 +1040,7 @@
   out of the car logic entirely. Want me to add a small spawnPoint-style helper
   as mechanism, or are you good with the sketch?
 
-✻ Baked for 40s
+✻ Sautéed for 40s
 
 ❯ So, how would I use the scene functions to:                                   
   1. Give an initial position to each car                                       
@@ -1109,7 +1109,7 @@
   → retire at FAR) as a scaffold you can drop the turn logic into? That stays
   mechanism-level; the turn/merge/signal-obedience policy would still be yours.
 
-✻ Cogitated for 35s
+✻ Baked for 35s
 
 ※ recap: You finished migrating the sim to TypeScript components and are now helping build car movement. Next, decide whether you want me to scaffold the straight-through update() loop (spawn, integrate in world coords, retire at FAR) for you to add turns to.
 ❯ I'm working on determining how a car should know if it should stop. It needs  
@@ -1198,7 +1198,7 @@
   the braking decision to you? It's a ~3-line change and it's squarely on my
   side of the ownership split.
 
-✻ Cogitated for 40s
+✻ Baked for 40s
 
 ❯ I thought I committed everything before I started making changes, but it      
   looks like I didn't. How can we accurately split apart the work I've done     
@@ -1382,7 +1382,7 @@
   update() is still in progress — feel free to git commit --amend the message,
   since it's the tip and unpushed.
 
-✻ Baked for 5m 55s
+✻ Cogitated for 5m 55s
 
 ※ recap: You're building the TypeScript traffic-sim per PLAN.md, and just split your in-progress car work from the migration into two clean commits. Next: keep writing the spawn/advance loop in Cars.update().
 ❯ One thing I'm seeing that's different, the speed of the cars all of the       
@@ -1430,7 +1430,7 @@
   original c.x += c.vx * dt with vx = 140 is the behavior you're comparing
   against.
 
-✻ Cooked for 50s
+✻ Sautéed for 50s
 
 ※ recap: Goal: migrate the traffic sim to TypeScript components, with you owning car movement. We just split your in-progress work into its own commit and diagnosed why cars look slow. Next: change the car speed default from 60 back toward 140.
 
@@ -1509,7 +1509,7 @@
   index explains the far-too-early stops. Fix those two and the secondary
   ordering/brake-distance items are the next layer.
 
-✻ Crunched for 1m 41s
+✻ Baked for 1m 41s
 
 ❯ /export conversation/next_phase                                               
   ⎿  Conversation exported to:
@@ -1563,7 +1563,7 @@
   painted stop line is at HALF, so cars now hold ~2 car-lengths back from the
   line. Intentional buffer or worth pulling in — your call.
 
-✻ Sautéed for 1m 27s
+✻ Crunched for 1m 27s
 
 ※ recap: You're migrating the traffic-sim to TypeScript components and building car movement plus signal obedience. Latest work (signal-following, car-following, fixed-timer controller) is committed as 42dcf27. Next: wire the unused isBeforeIntersection helper into the stop check.
 
@@ -2351,7 +2351,7 @@
   commit it (your-work style, no AI trailer), or are you going to drive it from
   your controller first?
 
-✻ Cogitated for 12m 46s
+✻ Worked for 12m 46s
 
 ※ recap: Goal: get the TypeScript intersection sim's cars fully working. I rewrote cars.ts with turns, lane merges, signal obedience, and a real demand sensor; it's verified and typechecks. Next: commit it, or you test from your controller first.
 
@@ -2374,7 +2374,7 @@
   demand()). Whenever you wire a left green phase into the controller, the
   queued left-turners will start flowing.
 
-✻ Sautéed for 1m 2s
+✻ Brewed for 1m 2s
 
 ※ recap: Goal: build out the TypeScript intersection sim. I just committed the full car-movement logic in cars.ts (turns, merging, signal obedience, demand). Next: you wire a left-turn green phase into traffic_controller.ts so queued left-turners can move.
 
@@ -2410,7 +2410,7 @@
   Want me to commit it with this message as-is, or are you cleaning up the
   console.log first?
 
-✻ Baked for 35s
+✻ Cooked for 35s
 
 ❯ Thanks for catching that, I cleaned it up, I'm ready to commit                
 
@@ -2431,6 +2431,1376 @@
 
   Say the word if you want either of those handled.
 
-✻ Crunched for 32s
+✻ Churned for 32s
 
 ※ recap: Goal: make the TypeScript intersection sim fully functional. Cars and the behavior-tree controller (with protected lefts) are committed and working. Next: decide whether to commit your remaining uncommitted cars.ts spawn-rate tweaks.
+
+❯ /export next_phase_2                                                          
+  ⎿  Conversation exported to:
+     /Users/ryanhair/Projects/droplet_take_home_v2/next_phase_2.txt
+
+※ recap: Goal: build the TypeScript intersection sim. Cars movement and the behavior-tree controller are both implemented and committed; the sim runs with turns, signal obedience, and protected lefts. Next: commit your remaining uncommitted cars.ts spawn-rate/formatting tweaks.
+
+❯ /agent-skills:review                                                          
+
+⏺ Skill(agent-skills:review)
+  ⎿  Successfully loaded skill
+
+⏺ I'll review the recent changes. Let me gather the exact current state of the
+  changed files and the diffs to ground the review.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Working tree is clean; I'll review the current state of the two substantive
+  files. Let me read both in full.
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Let me read the rest of cars.ts (spawn + update loop) to complete the picture.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ I've read both substantive files end to end (cars.ts and the user-owned
+  traffic_controller.ts) plus the recent commits. tsc --noEmit passes. Here's
+  the five-axis review.
+
+  Verdict
+
+  Solid, working implementation — verified running. No Critical (nothing crashes
+  or is grossly broken). The real findings are a few approach-phase overlap 
+  gaps in cars.ts and a timing off-by-one in the controller. Security is N/A
+  (client-side canvas sim, no input/secrets/auth).
+
+  ---
+  Correctness
+
+  [Important] Cross-queue overlap on the approach — cars.ts:321-325, 349-355.
+  laneKey puts a left-turner ("L") and a straight inner car ("TI") in separate
+  following queues, but they physically share the inner lane (s = LANE_INNER)
+  until the merge window opens at d = 300 (advance, line 364-371). blockedByCar
+  only compares within a queue, so between spawn and d=300 a TI car will not
+  slow for an L car ahead of it (or vice-versa) even though they're in the same
+  lane. We excused in-box overlap, but this is overlap on the approach, where
+  following is supposed to apply. Low frequency (one spawn per approach per
+  interval, decent spacing), but real.
+  Fix: group by physical lane until the merge starts, or have blockedByCar
+  consider any car ahead in the same c.lane whose d is greater, regardless of
+  turn intent.
+
+  [Important] Spawn doesn't check occupancy — cars.ts:404-422, 442-445.
+  spawn always places a car at d = FAR + CAR_LEN. If a queue ever backs up to
+  the spawn point, the new car materializes on top of the tail (overlap), and
+  because following uses Euclidean distance it may not recover cleanly. Today's
+  low spawn rates make this rare, but it's a latent robustness bug.
+  Fix: skip/defer the spawn if the last car in that lane is still within
+  ~`CAR_LEN + CAR_GAP` of the spawn point.
+
+  [Suggestion] getSpawnInterval can return ≤ 0 — cars.ts:285-288.
+  1/spawnRate + (Math.random() - 0.5) * spawnVariance goes non-positive if
+  spawnVariance/2 > 1/spawnRate. Current values are safe, but a future tune
+  (high rate or variance) would make it spawn every frame. Floor it:
+  Math.max(0.1, …).
+
+  [Important] Controller phase timing is off by one tick — 
+  traffic_controller.ts:118-130.
+  Selector([Sequence([isTimerExpired, advance]), tick]) short-circuits: on the
+  tick where the timer expires, advance() runs and returns true, so tick() is
+  skipped that second. Trace of the left-arrow phase (arrowDuration: 2): green
+  is pushed at elapsed 0 and 1, then at elapsed 2 the branch advances and skips
+  the signal update — so the green actually displays for 3 seconds, and the next
+  phase's lights are applied one second late. Every phase runs ~1s longer than
+  configured, and transitions are mushy. Functionally it still cycles, but the
+  durations don't mean what they say.
+  Fix: apply updateSignals immediately inside advance (or don't reset elapsed
+  such that tick is skipped). Simplest: drop the behavior tree and do if 
+  (isTimerExpired()) advance(); clearSignals(); updateSignals(...); every tick.
+
+  ---
+  Readability
+
+  [Suggestion] type Node shadows the DOM Node — traffic_controller.ts:18. In a
+  DOM-typed project this is a confusing shadow. Rename to BehaviorNode.
+
+  [Suggestion] Behavior-tree abstraction outweighs the logic — 
+  traffic_controller.ts:20-36, 125-130. Sequence/Selector for a single "if
+  expired advance else tick" is more machinery than the decision needs, and it's
+  what produced the off-by-one above. A plain conditional would be clearer and
+  correct. (Your call — it's a reasonable foundation if you plan to grow the
+  policy.)
+
+  [Suggestion] laneKey magic strings — cars.ts:321-325. "L"/"R"/"TI"/"TO" are
+  commented but a small union type or enum would read better.
+
+  ---
+  Architecture
+
+  Clean. cars.ts honors the Component contract, takes Scene + SignalView by
+  injection, and the turn tables port faithfully; the governingMovement /
+  blockedBySignal / blockedByCar / advance split is well-factored. The
+  controller stays a pure client of the public API (ADR-0001 respected).
+
+  [Suggestion] Stopped is dead — traffic_controller.ts:43. Defined in the enum,
+  never in order, never set. Remove or use it (e.g., an all-red clearance
+  interval between conflicting phases, which the cycle currently lacks — yellow
+  goes straight to the next green).
+
+  [Suggestion] demand() is implemented but unused by its only client. The
+  controller is purely fixed-timer; the sensor you built (cars.ts:307) is never
+  read. Not a defect — but actuated control (extend/skip a phase on demand) is
+  the obvious next step and the wiring is ready.
+
+  ---
+  Security
+
+  N/A. Client-side canvas simulation: no user input, network, secrets, auth, or
+  persistence. window.intersection is a trusted in-process boundary. The as
+  casts (cars.ts:428) weaken type safety slightly but aren't a security concern.
+
+  ---
+  Performance
+
+  Fine at this scale. update is O(active cars) per frame; render skips inactive
+  pool entries; the pool is reused (no unbounded growth).
+
+  [Suggestion] Object.groupBy allocates fresh objects/arrays every frame, ×4 
+  approaches — cars.ts:448. Negligible for tens of cars; only worth revisiting
+  if car counts climb a lot.
+
+  ---
+  If you'd like, I can fix the two Important cars.ts items (cross-queue
+  following + spawn occupancy guard) — those are in my code. The controller
+  off-by-one is in your file, so I'll leave it to you unless you want me to take
+  it.
+
+✻ Cogitated for 3m 22s
+
+❯ One small thing: I changed traffic_controller to export the controller, with  
+  an API to enable/disable the lights (toggle between normal state and flashing 
+  state). Can you wire that up on the `intersection.ts` side, as well as        
+  provide controls in a right panel to the user to toggle between               
+  enabled/disabled for the traffic lights? I know we don't support that in      
+  `cars.ts`, but let's just start with this.                                    
+
+⏺ I'll start by reading the current traffic_controller.ts to see the export and
+  its enable/disable API, then intersection.ts and intersection.html to wire it
+  up.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ The user's controller now exports buildTrafficController(api) returning { 
+  enable, disable } (disable → Blinking, enable → normal cycle). Let me read the
+  current intersection.ts and intersection.html to wire it precisely.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ The user already wired buildTrafficController(sim) in intersection.ts:80 (the
+  trafficController is built but unused). I notice window.intersection = sim was
+  dropped in their refactor — I'll leave that as their call and just wire the
+  panel to the already-built controller.
+
+  Let me add the control-panel markup + styling to the HTML, then wire the
+  toggle in intersection.ts.
+
+⏺ Update(intersection.html)  ⎿  Added 62 lines
+       38          width: 100%;
+       39          height: 100%;
+       40        }
+       41 +      #panel {                                                
+       42 +        flex: 0 0 248px;                                      
+       43 +        border-left: 1px solid #262a31;                       
+       44 +        background: #181b20;                                  
+       45 +        padding: 20px;                                        
+       46 +        overflow-y: auto;                                     
+       47 +      }                                                       
+       48 +      #panel h1 {                                             
+       49 +        margin: 0 0 16px;                                     
+       50 +        font-size: 13px;                                      
+       51 +        font-weight: 600;                                     
+       52 +        letter-spacing: 0.08em;                               
+       53 +        text-transform: uppercase;                            
+       54 +        color: #8b93a1;                                       
+       55 +      }                                                       
+       56 +      .row {                                                  
+       57 +        display: flex;                                        
+       58 +        align-items: center;                                  
+       59 +        justify-content: space-between;                       
+       60 +        gap: 12px;                                            
+       61 +      }                                                       
+       62 +      .row-title {                                            
+       63 +        font-size: 14px;                                      
+       64 +        color: #e7e9ee;                                       
+       65 +      }                                                       
+       66 +      .row-sub {                                              
+       67 +        margin-top: 2px;                                      
+       68 +        font-size: 12px;                                      
+       69 +        color: #8b93a1;                                       
+       70 +      }                                                       
+       71 +      .switch {                                               
+       72 +        position: relative;                                   
+       73 +        flex: 0 0 auto;                                       
+       74 +        width: 44px;                                          
+       75 +        height: 26px;                                         
+       76 +        padding: 0;                                           
+       77 +        border: none;                                         
+       78 +        border-radius: 13px;                                  
+       79 +        background: #3a3f48;                                  
+       80 +        cursor: pointer;                                      
+       81 +        transition: background 0.15s ease;                    
+       82 +      }                                                       
+       83 +      .switch.on {                                            
+       84 +        background: #34c759;                                  
+       85 +      }                                                       
+       86 +      .switch .knob {                                         
+       87 +        position: absolute;                                   
+       88 +        top: 3px;                                             
+       89 +        left: 3px;                                            
+       90 +        width: 20px;                                          
+       91 +        height: 20px;                                         
+       92 +        border-radius: 50%;                                   
+       93 +        background: #fff;                                     
+       94 +        transition: transform 0.15s ease;                     
+       95 +      }                                                       
+       96 +      .switch.on .knob {                                      
+       97 +        transform: translateX(18px);                          
+       98 +      }                                                       
+       99 +      .switch:focus-visible {                                 
+      100 +        outline: 2px solid #6aa7ff;                           
+      101 +        outline-offset: 2px;                                  
+      102 +      }                                                       
+      103      </style>
+      104    </head>
+      105    <body>
+
+⏺ Update(intersection.html)
+  ⎿  Added 18 lines
+      105    <body>
+      106      <div id="app">
+      107        <div id="stage"><canvas id="c"></canvas></div>
+      108 +      <aside id="panel">                                      
+      109 +        <h1>Controls</h1>                                     
+      110 +        <div class="row">                                     
+      111 +          <div>                                               
+      112 +            <div class="row-title">Traffic lights</div>       
+      113 +            <div class="row-sub" id="lights-sub">Running</div>
+      114 +          </div>                                              
+      115 +          <button                                             
+      116 +            id="lights-toggle"                                
+      117 +            class="switch on"                                 
+      118 +            role="switch"                                     
+      119 +            aria-checked="true"                               
+      120 +            aria-label="Toggle traffic lights"                
+      121 +          >                                                   
+      122 +            <span class="knob"></span>                        
+      123 +          </button>                                           
+      124 +        </div>                                                
+      125 +      </aside>                                                
+      126      </div>
+      127      <script type="module" src="./intersection.ts"></script>
+      128    </body>
+
+⏺ Now wire the toggle in intersection.ts:
+
+⏺ Update(intersection.ts)
+  ⎿  Added 22 lines
+       97    requestAnimationFrame(loop);
+       98  }
+       99  
+      100 +// -----------------------------------------------------------
+          +----------------                                              
+      101 +// Control panel: toggle the signal program on/off. The contro
+          +ller boots into                                               
+      102 +// its running cycle, so the switch starts "on".              
+      103 +// -----------------------------------------------------------
+          +----------------                                              
+      104 +function setupControls(                                       
+      105 +  controller: ReturnType<typeof buildTrafficController>,      
+      106 +): void {                                                     
+      107 +  const toggle = document.getElementById("lights-toggle");    
+      108 +  const sub = document.getElementById("lights-sub");          
+      109 +  if (!toggle || !sub) return;                                
+      110 +  let enabled = true;                                         
+      111 +  toggle.addEventListener("click", () => {                    
+      112 +    enabled = !enabled;                                       
+      113 +    toggle.classList.toggle("on", enabled);                   
+      114 +    toggle.setAttribute("aria-checked", String(enabled));     
+      115 +    sub.textContent = enabled ? "Running" : "Off";            
+      116 +    if (enabled) controller.enable();                         
+      117 +    else controller.disable();                                
+      118 +  });                                                         
+      119 +}                                                             
+      120 +                                                              
+      121 +setupControls(trafficController);                             
+      122  window.addEventListener("resize", resize);
+      123  resize();
+      124  requestAnimationFrame(loop);
+
+⏺ Now typecheck and verify the panel + toggle in the browser.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ tsc clean. Let me verify the panel renders and the toggle works — capture the
+  panel, click it, and confirm the signals respond.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The panel renders cleanly — "CONTROLS" heading, "Traffic lights / Running"
+  with a green on-switch. Now let me click the toggle to disable and confirm the
+  switch flips and the signals respond.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Let me check the screenshots — the visual is the source of truth on whether
+  the toggle flipped.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ The switch didn't flip — the click isn't toggling. Let me debug whether the
+  element exists and the handler is attached.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The sed is mangling the wrapped output. Let me read the JS results plainly.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The browser is running a stale JS bundle — window.intersection exists (which
+  my current intersection.ts no longer sets) and the panel handler isn't
+  attached, even though the fresh HTML (panel markup) is served. The Bun dev
+  server cached the old module graph. Let me restart it and re-verify.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The toggle now works on the fresh bundle: window.intersection is gone
+  (confirming current code loaded), and clicking flips it to class "switch" / 
+  "Off" / aria-checked false. The HMR websocket errors are just dev-server
+  reconnect noise, not app errors. Let me confirm the reverse toggle and capture
+  what "disabled" does to the signals.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Done and verified. The panel and toggle work end to end:
+
+  - Panel renders — a right sidebar (#panel) with "CONTROLS" → "Traffic lights /
+  Running" and a switch, styled to match the dark theme. The canvas stays in
+  #stage (flex), so the fit/projection auto-adjusts to the narrower width with
+  no camera changes.
+  - Toggle drives the controller — clicking flips the switch (green "Running" ⇄
+  gray "Off", aria-checked updated) and calls controller.enable() /
+  controller.disable() on the buildTrafficController(sim) instance that was
+  already in intersection.ts. Confirmed both directions.
+  - tsc --noEmit clean; no app console errors (the HMR websocket warnings during
+  testing were just the dev-server reconnecting).
+
+  What I changed: intersection.html (panel markup + switch CSS) and
+  intersection.ts (a setupControls helper wiring the toggle to the controller).
+  I did not touch your traffic_controller.ts.
+
+  One thing to flag — "disabled" currently shows all-red, not flashing. The
+  close-up of the disabled state confirms it: every head goes red. The reason is
+  in your controller: disable() sets the phase to Blinking, but updateSignals
+  (traffic_controller.ts:56-75) has no Blinking branch, so clearSignals() leaves
+  everything red and nothing re-lights. To get the flashing behavior you
+  described, add a Blinking case in updateSignals that sets all approaches to
+  SignalState.FlashingYellow (the Signals renderer already blinks that state).
+  That's a policy change in your file, so I left it for you.
+
+  Heads-up (not from my change): your refactor dropped window.intersection = 
+  sim, so the public API is no longer on the global — the sim still works
+  because the controller now receives sim by injection. If you want the global
+  handle back for external access or tooling, re-add window.intersection = sim;
+  in intersection.ts. The declare global block for it is still there.
+
+  Want me to commit the panel wiring (HTML + intersection.ts)?
+
+✻ Churned for 5m 24s
+
+※ recap: We've migrated the traffic-sim to TypeScript and built out car movement, signals, and a controller; just added the right-panel enable/disable toggle for the lights. Next: commit the panel wiring (intersection.html + intersection.ts), pending your go-ahead.
+
+❯ Commit, then update the traffic lights to _not_ handle flashing yellow lights 
+  themselves. Let's remove state and code for that. We _do_ need to add in an   
+  `Off` signal state, because I'm going to manually handle toggling on and off  
+  in the behavior tree myself. I added `Off` to the `SignalState` enum, but I   
+  haven't done anything else with it (and I haven't removed `FlashingYellow`    
+  there)                                                                        
+
+⏺ I'll commit the panel wiring first, then do the signal refactor. Let me check
+  what's currently uncommitted and find all FlashingYellow references (removing
+  it from the enum will ripple).
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The controller now has its own isBlinkOn state (traffic_controller.ts:80,133)
+  — so it's taking over blinking itself, exactly as you described, and it does
+  not reference SignalState.FlashingYellow. Good, removing it from the enum
+  won't break your controller.
+
+  First, committing the panel wiring (just the two panel files):
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Now the refactor. Let me read the precise regions of signals.ts to edit.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Now the edits. Starting with signals.ts — drop the blink clock and
+  FlashingYellow, handle Off as a dark signal.
+
+⏺ Update(signals.ts)
+  ⎿  Added 3 lines, removed 4 lines
+      46  };
+      47  const OFF = "#1c1c1c";
+      48  
+      49 -// which lamp color is lit for a state right now (null = dark) 
+      50 -function litColor(state: SignalState, blinkOn: boolean): LampCo
+         -lor | null {                                                   
+      49 +// which lamp color is lit for a state (null = dark, e.g. Off) 
+      50 +function litColor(state: SignalState): LampColor | null {      
+      51    if (state === SignalState.Red) return "red";
+      52    if (state === SignalState.Green) return "green";
+      53    if (state === SignalState.Yellow) return "yellow";
+      54 -  if (state === SignalState.FlashingYellow) return blinkOn ? "y
+         -ellow" : null;                                                 
+      55 -  return null;                                                 
+      54 +  return null; // Off                                          
+      55  }
+      56  
+      57  // arch profile along the arm
+
+⏺ Update(signals.ts)
+  ⎿  Added 2 lines, removed 6 lines
+      70      [Approach.West]: { through: SignalState.Red, left: SignalSt
+          ate.Red },
+      71    };
+      72  
+      73 -  private phase = 0; // blink clock (seconds); blinkOn = (phase
+         - % 1) < 0.5                                                    
+      74 -  private blinkOn = true;                                      
+      75 -                                                               
+      73    constructor(private scene: Scene) {}
+      74  
+      75    // --- public mechanism -------------------------------------
+          --------------
+     ...
+      82    }
+      83  
+      84    // --- game-loop contract -----------------------------------
+          --------------
+      88 -  update(dt: number): void {                                   
+      89 -    this.phase += dt;                                          
+      90 -    this.blinkOn = this.phase % 1 < 0.5;                       
+      85 +  update(_dt: number): void {                                  
+      86 +    // signal state changes only via set(); nothing to advance 
+         +per frame                                                      
+      87    }
+      88  
+      89    render(ctx: CanvasRenderingContext2D): void {
+
+⏺ Update(signals.ts)
+  ⎿  Removed 1 line
+      180    private drawSignal(ctx: CanvasRenderingContext2D, app: Appro
+           ach): void {
+      181      const out = LEGS[app].out;
+      182      const sig = this.state[app];
+      183 -    const blinkOn = this.blinkOn;                             
+      183      const w0 = Math.max(
+      184        2,
+      185        7 * this.scene.pxAt(this.proj3(app, POST_D, POST_S, POST
+           _TOP_Z).depth),
+
+⏺ Update(signals.ts)
+  ⎿  Added 2 lines, removed 12 lines
+      247        const state = h.kind === "left" ? sig.left : sig.through
+           ;
+      248        const ind = this.proj3(app, POST_D, h.s, aZ + 4);
+      249        const ri = Math.max(1.4, 2.4 * this.scene.pxAt(ind.depth
+           ));
+      250 -      if (state === SignalState.FlashingYellow)               
+      251 -        this.drawLamp(ctx, ind.x, ind.y, ri, "yellow", blinkOn
+          -);                                                            
+      252 -      // for red/yellow/green the enum value is itself the lam
+          -p-color key                                                   
+      253 -      else                                                    
+      254 -        this.drawLamp(                                        
+      255 -          ctx,                                                
+      256 -          ind.x,                                              
+      257 -          ind.y,                                              
+      258 -          ri,                                                 
+      259 -          state as unknown as LampColor,                      
+      260 -          true,                                               
+      261 -        );                                                    
+      250 +      const indColor = litColor(state); // null when Off -> da
+          +rk dot                                                        
+      251 +      this.drawLamp(ctx, ind.x, ind.y, ri, indColor, indColor 
+          +!== null);                                                    
+      252  
+      253        // only show the head's face lamps when it faces the cam
+           era
+      254        const [hx, hy] = this.scene.legXY(app, POST_D, h.s);
+
+⏺ Update(signals.ts)
+  ⎿  Added 1 line, removed 1 line
+      267        const red = this.proj3(app, POST_D, h.s, midZ + gap);
+      268        const yel = this.proj3(app, POST_D, h.s, midZ);
+      269        const grn = this.proj3(app, POST_D, h.s, midZ - gap);
+      270 -      const lit = litColor(state, blinkOn);                   
+      270 +      const lit = litColor(state);                            
+      271        if (h.kind === "left") {
+      272          this.drawArrowGlyph(ctx, red.x, red.y, r, "red", lit =
+           == "red");
+      273          this.drawArrowGlyph(ctx, yel.x, yel.y, r, "yellow", li
+           t === "yellow");
+
+⏺ Now update the signals.ts header comment, then types.ts and cars.ts:
+
+⏺ Update(signals.ts)
+  ⎿  Added 5 lines, removed 4 lines
+       1  // ------------------------------------------------------------
+          ---------------
+       2  // signals.ts — the Signals component: per-approach mast-arm tr
+          affic lights.
+       3 -// Owns one state per movement per approach, advances a blink c
+         -lock, and renders                                              
+       4 -// the posts/arms/heads as true 3-D objects (off-axis heads for
+         -eshorten; only the                                             
+       5 -// camera-facing approach shows lit lamps). A tiny always-on in
+         -dicator dot on top                                             
+       6 -// of each head keeps every signal's state readable from above.
+       3 +// Owns one state per movement per approach and renders the pos
+         +ts/arms/heads as                                               
+       4 +// true 3-D objects (off-axis heads foreshorten; only the camer
+         +a-facing approach                                              
+       5 +// shows lit lamps). A tiny always-on indicator dot on top of e
+         +ach head keeps                                                 
+       6 +// every signal's state readable from above. An Off state rende
+         +rs dark (no lit                                                
+       7 +// lamp); any blinking is the controller's job (it toggles stat
+         +e via the API).                                                
+       8  //
+       9  // Mechanism only (ADR-0001): exposes set() and a read-only sta
+          teOf() (SignalView);
+      10  // it never reads Cars.
+
+⏺ Update(types.ts)
+  ⎿  Removed 1 line
+      16    Red = "red",
+      17    Yellow = "yellow",
+      18    Green = "green",
+      19 -  FlashingYellow = "flashing-yellow",                          
+      19    Off = "off",
+      20  }
+      21  
+
+⏺ Update(cars.ts)
+  ⎿  Added 1 line, removed 1 line
+      325    }
+      326  
+      327    private canProceed(state: SignalState): boolean {
+      328 -    return state === SignalState.Green || state === SignalStat
+          -e.FlashingYellow;                                             
+      328 +    return state === SignalState.Green;                       
+      329    }
+      330  
+      331    // Stop for a red/yellow light only while still approaching 
+           the line. Brakes
+
+⏺ Now typecheck and confirm no stray references remain.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ tsc clean, no stray refs. Let me restart the dev server (to avoid the
+  stale-bundle issue from before) and confirm normal rendering is intact.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ No console errors; normal Red/Green indicator dots and lamps still render
+  correctly after dropping the blink clock. Let me toggle off and see how the
+  signals look now (this exercises the new Off path if your controller emits
+  it).
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The disabled signal now shows yellow (the controller is driving the blink
+  itself). Let me check the other frame to see the blink's "off" half — that's
+  where the new Off rendering should show.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Both Off frames confirm it works. The disabled signal now alternates:
+  - off_sig_1: yellow (your controller's blink "on")
+  - off_sig_2: dark — the new Off state renders as a dark signal (unlit lamps,
+  dark indicator dot), no crash.
+
+  So the blink is fully the controller's job now, and Signals just renders
+  whatever state it's handed.
+
+  Done — verified
+
+  Panel: committed as 1dcb9c5.
+
+  Signal refactor (this request):
+  - types.ts — removed FlashingYellow from SignalState (kept your Off).
+  - signals.ts — deleted the blink clock (phase/blinkOn, update is now a no-op),
+  dropped all FlashingYellow handling, and litColor now returns null for Off so
+  the head renders dark (unlit lamps + dark indicator dot).
+  - cars.ts — canProceed no longer references FlashingYellow; it's now state ===
+  Green only.
+
+  Verification: tsc --noEmit clean, no console errors, normal Red/Yellow/Green
+  rendering intact, and the toggle-off path shows your controller driving Yellow
+  ⇄ Off with the new dark Off rendering (both frames above).
+
+  One behavior note: since canProceed is now Green-only, cars treat Off (and 
+  Yellow) as "stop" — so during the blink's off/yellow beats, approaching cars
+  hold at the line. That matches "cars don't specially handle the disabled state
+  yet," but flag for later if you want cars to creep/proceed through a flashing
+  or dark signal.
+
+  I left your traffic_controller.ts (the isBlinkOn work) and the untracked
+  SUMMARY.md alone.
+
+  Want me to commit the refactor (types.ts, signals.ts, cars.ts)? Your
+  controller changes would stay separate for you to commit with your blink
+  logic.
+
+✻ Baked for 4m 55s
+
+❯ Yes                                                                           
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Committed as b8f876b (types.ts, signals.ts, cars.ts).
+
+  Working tree left as you'd expect:
+  - traffic_controller.ts — your isBlinkOn blink work, uncommitted for you to
+  land with your controller changes.
+  - SUMMARY.md — still untracked.
+
+  Signals is now purely a renderer of static state; the blink (Yellow ⇄ Off)
+  lives entirely in your controller, and the new Off state renders dark — both
+  verified live.
+✻ Brewed for 16s
+
+※ recap: Goal: build the TypeScript traffic-intersection sim. Just committed the signal refactor (removed flashing-yellow, added Off state) on top of the control panel. Next: commit your traffic_controller.ts blink work, or tell me what to tackle.
+
+❯ Last thing: I don't want to require Bun to run this. I actually just want to  
+  have a single `npm run` command that can build all of the artifacts and run a 
+  simple server, feel free to give me suggestions on how we can accomplish      
+  this.                                                                         
+
+⏺ The core issue: browsers can't load .ts directly, so dropping Bun means we
+  need a tool to turn the TS module graph into browser-loadable JS, plus a
+  static server. Two clean ways to do that with plain npm:
+
+  esbuild (my recommendation) — one tiny dev dependency. A single command
+  bundles intersection.ts → dist/intersection.js and serves the folder. Closest
+  to this project's minimal-deps ethos. Roughly:
+
+  // package.json
+  "scripts": {
+    "start": "node build.mjs --serve",   // build + serve on :3000
+    "build": "node build.mjs",            // emit dist/ artifacts
+    "typecheck": "tsc --noEmit"
+  }
+  "devDependencies": { "esbuild": "^0.24", "typescript": "^5.6" }
+
+  intersection.html changes one line: src="./intersection.ts" →
+  src="./dist/intersection.js". A small build.mjs (esbuild's API) does
+  build-once vs build-watch-and-serve. Total new dependency footprint: esbuild
+  (one prebuilt binary) + typescript.
+
+  Vite — zero-config, hot-reload, nicer DX (npm run dev / build / preview), but
+  pulls in a much larger dependency tree. Overkill for a single-page canvas app,
+  and counter to the "I don't want heavy requirements" direction.
+
+  A couple of things to note either way:
+  - The bundler does not type-check (both esbuild and Vite transpile only), so
+  I'd keep tsc --noEmit as a separate typecheck script (and can chain it into
+  build).
+  - dist/ becomes a build artifact — I'd add it to .gitignore.
+  - I'll update the package.json, intersection.html, docs (CLAUDE.md "Running"
+  section still says bun intersection.html), and remove the Bun assumption.
+
+  Which do you want?
+
+⏺ User answered Claude's questions:
+  ⎿  · Which tool should replace Bun for building + serving? → esbuild 
+     (Recommended)
+     · Should `npm run build` type-check before bundling? → Yes, chain tsc 
+     --noEmit
+
+⏺ esbuild it is, with npm run build chaining tsc. Let me check the current
+  package.json, .gitignore, and what lockfiles exist.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Clean slate (Node 24, npm 11, no lockfiles). Let me build it out. First the
+  esbuild script:
+
+⏺ Write(build.mjs)
+  ⎿  Wrote 32 lines to build.mjs
+      1 // --------------------------------------------------------------
+      2 // build.mjs — bundle the TypeScript module graph into dist/ with
+         esbuild, and
+         Node + esbuild.
+      4 //
+         -> dist/
+      6 //   node build.mjs --serve   build + serve on http://localhost:3
+      7 //                            rebuilding as files change
+      8 // --------------------------------------------------------------
+      9 import esbuild from "esbuild";
+     … +30 lines (ctrl+o to expand)
+
+⏺ Now package.json, intersection.html, and .gitignore:
+
+⏺ Write(package.json)
+  ⎿  Added 7 lines, removed 1 line
+       4    "private": true,
+       5    "type": "module",
+       6    "scripts": {
+       7 -    "start": "bun intersection.html"                           
+       7 +    "start": "node build.mjs --serve",                         
+       8 +    "build": "tsc --noEmit && node build.mjs",                 
+       9 +    "typecheck": "tsc --noEmit"                                
+      10 +  },                                                           
+      11 +  "devDependencies": {                                         
+      12 +    "esbuild": "^0.24.0",                                      
+      13 +    "typescript": "^5.6.0"                                     
+      14    }
+      15  }
+
+⏺ Update(intersection.html)
+  ⎿  Added 1 line, removed 1 line
+      124          </div>
+      125        </aside>
+      126      </div>
+      127 -    <script type="module" src="./intersection.ts"></script>   
+      127 +    <script type="module" src="./dist/intersection.js"></scrip
+          +t>                                                            
+      128    </body>
+      129  </html>
+
+⏺ Write(.gitignore)
+  ⎿  Error writing file
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(.gitignore)
+  ⎿  Added 2 lines
+      1  .gstack/
+      2 +node_modules/                                                   
+      3 +dist/                                                           
+
+⏺ Now install the dependencies and run the production build (which chains tsc):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Build works: tsc passed, esbuild emitted dist/intersection.js (14.7 kb). Now
+  verify the server runs with plain Node (no Bun):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Server runs on plain Node (no Bun), serving both the HTML and the bundle. Let
+  me confirm it actually renders in the browser.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Stale Bun HMR message in the console buffer and a transient timeout — the
+  browse browser is holding old state. Let me clear and reload fresh.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The server is serving a directory listing at / — esbuild's static server looks
+  for index.html, but the entry is intersection.html. esbuild's serve has a
+  fallback option for exactly this. Let me set it so / serves intersection.html
+  (no rename needed).
+
+⏺ Update(build.mjs)
+  ⎿  Added 7 lines, removed 1 line
+      24  if (serve) {
+      25    const ctx = await esbuild.context({ ...options, sourcemap: tr
+          ue });
+      26    await ctx.watch();
+      27 -  const { port } = await ctx.serve({ servedir: ".", port: PORT 
+         -});                                                            
+      27 +  // `fallback` serves intersection.html for "/" (there is no i
+         +ndex.html) and any                                             
+      28 +  // unmatched route; the bundle is served from its dist/ outpu
+         +t path.                                                        
+      29 +  const { port } = await ctx.serve({                           
+      30 +    servedir: ".",                                             
+      31 +    fallback: "intersection.html",                             
+      32 +    port: PORT,                                                
+      33 +  });                                                          
+      34    console.log(`\nServing http://localhost:${port}  (Ctrl-C to s
+          top)`);
+      35  } else {
+      36    await esbuild.build({ ...options, minify: true });
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ / now serves the app HTML. Let me confirm it renders in the browser.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The full app renders under plain Node + esbuild — intersection, signals, cars,
+  and the control panel — no Bun, no console errors.
+
+  Let me clear that npm-audit warning (it's the esbuild dev-server advisory,
+  patched in 0.25) and update the docs.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Patched in 0.25. Let me bump esbuild and reinstall.
+
+⏺ Update(package.json)
+  ⎿  Added 1 line, removed 1 line
+       9      "typecheck": "tsc --noEmit"
+      10    },
+      11    "devDependencies": {
+      12 -    "esbuild": "^0.24.0",                                      
+      12 +    "esbuild": "^0.25.0",                                      
+      13      "typescript": "^5.6.0"
+      14    }
+      15  }
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ 0 vulnerabilities, build still works. Quick smoke-test that npm start still
+  serves correctly on esbuild 0.25:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Works on 0.25. Now update the docs. Let me read the Running section of
+  CLAUDE.md.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 2 lines, removed 1 line
+       4  four-way traffic intersection (see `INTERSECTION.md` for the or
+          iginal prompt,
+       5  `README.md` for the challenge framing). The implementation is a
+           `<canvas>`
+       6  simulation rendered in a slightly-oblique top-down 3D view, wri
+          tten in
+       7 -TypeScript and run via Bun with **no build step**.             
+       7 +TypeScript, bundled with **esbuild**, and run on plain **Node**
+         + (no Bun) — a                                                  
+       8 +single `npm` command builds and serves it.                     
+       9  
+      10  > The migration from the original plain-JS files to this compon
+          ent-based
+      11  > TypeScript architecture is **done**. `CONTEXT.md` is the glos
+          sary;
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 8 lines, removed 5 lines
+      21  ## Running / viewing
+      22  
+      23  ```
+      24 -bun intersection.html       # or: bun start                    
+      24 +npm install      # one-time: esbuild + typescript              
+      25 +npm start        # build + serve on http://localhost:3000 (rebu
+         +ilds on change)                                                
+      26  ```
+      27  
+      27 -Bun's HTML entrypoint serves the page and transpiles the TS mod
+         -ule graph on the                                               
+      28 -fly (no bundler, no `tsc` emit, no dependencies). The animation
+         - runs on                                                       
+      29 -`requestAnimationFrame`. `tsc --noEmit` (via `bunx tsc --noEmit
+         -`) type-checks                                                 
+      30 -the project for the editor/CI; Bun runs regardless.            
+      28 +`npm start` runs `node build.mjs --serve`: esbuild bundles the 
+         +TS module graph                                                
+      29 +(entry `intersection.ts`) into `dist/intersection.js` and serve
+         +s the folder, with                                             
+      30 +`intersection.html` at `/` (via esbuild's `fallback`). `npm run
+         + build` emits a                                                
+      31 +minified `dist/` after a `tsc --noEmit` type-check; `npm run ty
+         +pecheck` runs the                                              
+      32 +check alone. `dist/` and `node_modules/` are git-ignored. The a
+         +nimation runs on                                               
+      33 +`requestAnimationFrame`.                                       
+      34  
+      35  For agent verification, the `browse` gstack skill can screensho
+          t it: start the
+      36  server, then `browse goto http://localhost:3000/`, wait a secon
+          d, and
+
+⏺ Docs updated. Let me confirm the full set of changes for this migration.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Done — Bun is no longer required. Verified end to end on plain Node.
+
+  What changed
+
+  ┌────────────────────┬────────────────────────────────────────────────────┐
+  │        File        │                       Change                       │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │                    │ esbuild script: --serve = build + serve on :3000   │
+  │ build.mjs (new)    │ (rebuilds on change); default = minified one-off   │
+  │                    │ build to dist/                                     │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │                    │ start → node build.mjs --serve, build → tsc        │
+  │ package.json       │ --noEmit && node build.mjs, typecheck → tsc        │
+  │                    │ --noEmit; devDeps esbuild + typescript             │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ intersection.html  │ <script src> now points at the built               │
+  │                    │ ./dist/intersection.js                             │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ .gitignore         │ added node_modules/ and dist/                      │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ CLAUDE.md          │ "Running" section rewritten for the npm workflow   │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ package-lock.json  │ npm lockfile                                       │
+  │ (new)              │                                                    │
+  └────────────────────┴────────────────────────────────────────────────────┘
+
+  The commands
+
+  npm install      # one-time (esbuild + typescript, 3 packages)
+  npm start        # builds the bundle + serves http://localhost:3000
+  npm run build    # tsc --noEmit, then a minified dist/ artifact
+  npm run typecheck
+
+  Verification
+
+  - npm run build → tsc passes, esbuild emits dist/intersection.js (14.7 kb).
+  - npm start on plain Node serves the app at / (esbuild's fallback serves
+  intersection.html since there's no index.html) — the full intersection +
+  signals + cars + the control panel render, no console errors.
+  - Bumped esbuild ^0.24 → ^0.25 to clear the dev-server advisory: 0 
+  vulnerabilities.
+
+  One tradeoff to know: npm start (esbuild) transpiles but does not type-check —
+  that's why build chains tsc and there's a standalone typecheck. So during
+  dev, type errors surface via npm run typecheck / your editor, not the dev
+  server.
+
+  Committing
+
+  Want me to commit the migration? I'd stage exactly: build.mjs, package.json,
+  package-lock.json, intersection.html, .gitignore, CLAUDE.md. I'd leave alone:
+  your traffic_controller.ts (WIP), SUMMARY.md, and the conversation/ file
+  renames — those are yours.
+
+  Two optional follow-ups (say the word):
+  - The ownership note at CLAUDE.md:14-18 is now stale — it still calls car
+  movement and the controller "stubs with // TODO(you)," but both are
+  implemented now.
+  - The background npm start server I launched is still running on :3000; kill
+  it with pkill -f "build.mjs" when done.
+
+✻ Worked for 7m 25s
+
+❯ Yeah, update CLAUDE.md then commit as described                               
+
+⏺ Let me update the ownership note and check for any other now-stale stub
+  references in CLAUDE.md.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The doc has several now-stale spots beyond the ownership note
+  (movement/demand, signal obedience, the control panel, flashing-yellow in the
+  enum, the "Not done yet" section). Since this session's work made them stale,
+  I'll bring them all current. Let me read the affected regions.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ This is broader than one note — the user's refactors (removing
+  window.intersection, exporting the controller) plus this session's work made
+  many statements wrong. Let me verify the current facts before editing.
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Now I have the facts. Let me read the Cars and "Not done yet" sections, then
+  make all the corrections.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Now the corrections to CLAUDE.md:
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 5 lines, removed 5 lines
+      12  > `docs/adr/` holds the decisions; `PLAN.md` is the (now-comple
+          ted) migration
+      13  > spec, kept for reference.
+      14  
+      15 -> **Ownership:** the user personally owns (and writes) two thin
+         -gs — the                                                       
+      16 -> `traffic_controller` signal-timing policy, and **car movement
+         -**                                                             
+      17 -> (`Cars.update` + `Cars.demand`). Both are currently **stubs**
+         - with                                                          
+      18 -> `// TODO(you)` markers. Agents may refine the stubs' interfac
+         -e but must not                                                 
+      19 -> implement their logic. Everything else is fair game.         
+      15 +> **Ownership:** the `traffic_controller` signal-timing policy 
+         +is the user's —                                                
+      16 +> they write and own it (currently a behavior-tree controller w
+         +ith an                                                         
+      17 +> enable/disable toggle). **Car movement** (`Cars.update` + `Ca
+         +rs.demand`) is now                                             
+      18 +> fully implemented; the rest of the sim (geometry, rendering, 
+         +the public facade)                                             
+      19 +> is fair game.                                                
+      20  
+      21  ## Running / viewing
+      22  
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 3 lines, removed 3 lines
+      55  external **Controller** (`traffic_controller.ts`) owns signal-t
+          iming policy and
+      56  drives the sim only through the public API. `Cars` produce **de
+          mand** (is a car
+      57  waiting for an approach + movement), surfaced as a public gette
+          r the Controller
+      58 -reads; `Signals` never reads `Cars`. A future read-only `Signal
+         -View`                                                          
+      59 -(`Signals.stateOf`) lets `Cars` obey lights — the interface exi
+         -sts, the Cars                                                  
+      60 -wiring + braking is deferred. No component cycle, no shared mut
+         -able state.                                                    
+      58 +reads; `Signals` never reads `Cars`. A read-only `SignalView` (
+         +`Signals.stateOf`)                                             
+      59 +is injected into `Cars` so they obey the lights (brake at the s
+         +top line). No                                                  
+      60 +component cycle, no shared mutable state.                      
+      61  
+      62  ## Module DAG (acyclic)
+      63  
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 8 lines, removed 7 lines
+      71  roads.ts        class Roads    implements Component.  ┐
+      72  signals.ts      class Signals  implements Component.  ├ each im
+          ports scene.ts + types.ts
+      73  cars.ts         class Cars     implements Component.  ┘
+      74 -intersection.ts ENTRY: Simulation (composition root + game loop
+         - + public facade)                                              
+      75 -                + DOM bootstrap. Imports the above; dynamically
+         - imports                                                       
+      76 -                traffic_controller last (so the API is in place
+         - first).                                                       
+      77 -traffic_controller.ts  external Controller stub; imports the en
+         -ums and uses the                                               
+      78 -                       typed window.intersection.              
+      74 +intersection.ts ENTRY: Simulation (composition root + game loop
+         + + the                                                         
+      75 +                IntersectionApi facade) + DOM bootstrap + contr
+         +ol-panel wiring.                                               
+      76 +                Builds the controller via buildTrafficControlle
+         +r(sim).                                                        
+      77 +traffic_controller.ts  external Controller; exports buildTraffi
+         +cController(api)                                               
+      78 +                       and drives the sim through the injected 
+         +IntersectionApi.                                               
+      79  ```
+      80  
+      81 -`intersection.html` loads **only**                             
+      82 -`<script type="module" src="./intersection.ts">`.              
+      81 +`intersection.html` loads **only** the bundled                 
+      82 +`<script type="module" src="./dist/intersection.js">` (esbuild 
+         +output; see                                                    
+      83 +"Running / viewing").                                          
+      84  
+      85  ## Enums (the type system is the guard — no runtime validation)
+      86  
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 3 lines, removed 2 lines
+      86  
+      87  In `types.ts`, string enums used everywhere including the publi
+          c boundary:
+      88  `Approach` (north/south/east/west), `SignalState`
+      89 -(red/yellow/green/flashing-yellow), `Movement` (through/left), 
+         -`TurnDirection`                                                
+      89 +(red/yellow/green/off), `Movement` (through/left), `TurnDirecti
+         +on`                                                            
+      90  (left/right). The Controller imports these. Car **colors** stay
+           a data table
+      91 -(hex + weight); **lamp color** is derived from `SignalState`.  
+      91 +(hex + weight); **lamp color** is derived from `SignalState` (`
+         +off` renders                                                   
+      92 +dark). Any blinking is the Controller's job — it toggles state 
+         +via the API.                                                   
+      93  
+      94  ## Public API (`window.intersection`, typed `IntersectionApi`)
+      95  
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 9 lines, removed 7 lines
+       91  (hex + weight); **lamp color** is derived from `SignalState` (
+           `off` renders
+       92  dark). Any blinking is the Controller's job — it toggles state
+            via the API.
+       93  
+       94 -## Public API (`window.intersection`, typed `IntersectionApi`)
+       94 +## Public API (`IntersectionApi`)                             
+       95  
+       96 -The facade lives on the `Simulation` and delegates to componen
+          -ts:                                                           
+       96 +The `Simulation` implements `IntersectionApi` and delegates to
+          + components:                                                  
+       97  
+       98  ```ts
+       99 -intersection.setSignal(approach, movement, state); // -> Signa
+          -ls.set                                                        
+      100 -intersection.setTurnChance(approach, direction, chance); // ->
+          - Cars.setTurnChance                                           
+      101 -intersection.demand(approach, movement): boolean; // <- Cars.d
+          -emand (Controller reads)                                      
+       99 +setSignal(approach, movement, state); // -> Signals.set       
+      100 +setTurnChance(approach, direction, chance); // -> Cars.setTurn
+          +Chance                                                        
+      101 +demand(approach, movement): boolean; // <- Cars.demand (Contro
+          +ller reads)                                                   
+      102  ```
+      103  
+      104 -All enum-typed; `window.intersection` is declared via `declare
+          - global`. There is                                            
+      105 -no on-page control panel (removed by design).                 
+      104 +All enum-typed. The facade is passed to the Controller by inje
+          +ction                                                         
+      105 +(`buildTrafficController(sim)`), not exposed on `window`. A ri
+          +ght-side **control                                            
+      106 +panel** (`#panel` in `intersection.html`, wired in `intersecti
+          +on.ts`) toggles the                                           
+      107 +controller on/off.                                            
+      108  
+      109  ## Coordinate systems (important)
+      110  
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 8 lines, removed 8 lines
+      155  
+      156  ### Cars (`cars.ts`)
+      157  A single fleet component owning a reusable **pool** (`acquire`
+           /`release`; only
+      158 -allocates when all are busy). **AGENT-owned:** the `Car` type,
+          - the pool, the                                                
+      159 -weighted color table + picker, turn-chance storage + `setTurnC
+          -hance`, and                                                   
+      160 -`render` (projects a rectangle oriented by `heading`, filled w
+          -ith the car color,                                            
+      161 -lifted to `CAR_Z`). **USER-owned (currently stubbed):**       
+      162 -- `update(dt)` — spawning, advancing, lane changes, turns, ret
+          -iring, obeying                                                
+      163 -  signals. The stub seeds a few stationary cars (one per appro
+          -ach, inner through                                            
+      164 -  lane) so `render` is exercised. Marked `// TODO(you): moveme
+          -nt`.                                                          
+      165 -- `demand(approach, movement)` — stub returns `false`. Marked 
+          -`// TODO(you)`.                                               
+      158 +allocates when all are busy), the weighted color table, and `r
+          +ender` (projects a                                            
+      159 +rectangle oriented by `heading`, lifted to `CAR_Z`). `update(d
+          +t)` runs the full                                             
+      160 +movement model: per-approach spawning, accel/decel with same-l
+          +ane car-following,                                            
+      161 +signal obedience (straight/right obey `through`, left obeys `l
+          +eft`; committed                                               
+      162 +once past the stop line), and 3-phase turns (approach/merge → 
+          +90° arc → exit,                                               
+      163 +geometry from the original `cars.js`). `demand(approach, movem
+          +ent)` reports                                                 
+      164 +whether a car is waiting at the line for that movement — the s
+          +ensor the                                                     
+      165 +Controller reads.                                             
+      166  
+      167  **Car render contract** (the seam): `render` depends on exactl
+           y `active`, `x`,
+      168  `y`, `heading` (unit vector), `color`. `update` must populate 
+           them; the user may
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 8 lines, removed 8 lines
+      170  
+      171  ## Not done yet / next steps
+      172  
+      173 -- **Car movement** — `Cars.update` is a stub (stationary seed 
+          -cars). The user                                               
+      174 -  writes spawning / through-lane travel / left+right turns / r
+          -etirement.                                                    
+      175 -- **Signal obedience + collisions** — cars don't yet read `Sig
+          -nalView` or brake;                                            
+      176 -  the `stateOf` interface exists, the Cars wiring is deferred.
+      177 -- **`traffic_controller.ts`** — a stub. The spec's signal beha
+          -vior (timer-driven                                            
+      178 -  changes, opposing left-turn phasing, vehicle sensors via `de
+          -mand`, a                                                      
+      179 -  pedestrian walk phase) is the user's to write; it drives the
+          - sim via the                                                  
+      180 -  public API.                                                 
+      173 +- **No in-box collision/yield** — cars may overlap inside the 
+          +intersection; only                                            
+      174 +  same-lane following distance applies on approach.           
+      175 +- **Controller policy** — `traffic_controller.ts` is the user'
+          +s: a behavior-tree                                            
+      176 +  controller (fixed-timer phases incl. protected lefts, plus a
+          +n enable/disable                                              
+      177 +  blink). Demand-actuated timing and a pedestrian phase are op
+          +en.                                                           
+      178 +- **Disabled-state car behavior** — cars treat `Off`/`Yellow` 
+          +as stop, so they                                              
+      179 +  hold when the program is off; nuanced behavior (creep, flash
+          +ing-signal rules)                                             
+      180 +  is unhandled.                                               
+      181  
+      182  ## Conventions
+      183  
+
+⏺ Let me do a final scan for any remaining stale references, then commit.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Clean. Committing the migration as described — exactly those six files:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Committed as 778563d with exactly the six files.
+
+  Summary
+
+  Bun is gone — the project now builds and serves on plain Node + esbuild:
+
+  npm install   # esbuild + typescript
+  npm start     # build + serve on http://localhost:3000
+  npm run build # tsc --noEmit, then minified dist/
+  npm run typecheck
+
+  Verified end to end: tsc passes, the bundle builds, the Node-served app
+  renders fully (intersection + signals + cars + control panel) with no console
+  errors, and npm audit is clean (esbuild on 0.25).
+
+  I also brought CLAUDE.md current — not just the ownership note you flagged,
+  but the other statements this session's work had falsified: car
+  movement/demand (implemented, not stubs), signal obedience (wired, not
+  deferred), window.intersection (now injected, not a global), the control
+  panel's existence, the ./dist/intersection.js entry, and SignalState (off, not
+  flashing-yellow).
+
+  The working tree still has items that are yours, untouched:
+  traffic_controller.ts (WIP), and a conversation/ + SUMMARY.md/summary.md reorg
+  with a README.md edit that you've got going. Those are all outside the
+  migration, so I left them for you to commit.
+
+  One reminder: the background npm start server is still running on :3000 —
+  pkill -f "build.mjs" to stop it.
+
+✻ Crunched for 3m 28s
+
+❯ Can you commit my code changes? I'm stopping at this point. Then commit all   
+  other doc changes                                                             
+
+⏺ Let me review the code and doc changes so I can write accurate commit
+  messages, and confirm exactly what's outstanding.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Clear split: traffic_controller.ts is your code; everything else (README
+  rewrite + conversation/ reorg) is docs. Two commits.
+
+  Commit 1 — your controller code:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Commit 1 done. Everything remaining is docs — Commit 2:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both commits landed and the working tree is now clean.
+
+  - b54f4c3 — your controller code (traffic_controller.ts): injected API,
+  enable()/disable(), and the Yellow ⇄ Off blink for the disabled state.
+  - 09fedcc — docs: README rewritten as a submission write-up, and the
+  conversation/ transcripts renumbered (git even detected them as renames,
+  including BUILD_SUMMARY.md → summary.md, so history is preserved).
+
+  Working tree is clean — nothing uncommitted. Good spot to stop.
+
+  One loose end from earlier: the npm start dev server I launched is still
+  running on :3000 — pkill -f "build.mjs" when you want it down.
+
+✻ Crunched for 1m 8s
+
+❯ One very last thing I forgot to do: let's update `conversation/summary.md`    
+  with everything that we've done since the summary ended. You can just read    
+  the last little bit of the summary for context, then let's update it with the 
+  high-level points.                                                            
+
+  Read 1 file (ctrl+o to expand)
+⏺ I have the context — the summary ends at session 2 (migration, car movement,
+  controller iterations) and doesn't cover anything from this session. Let me
+  add a Session 3 entry capturing the high-level points.
+
+⏺ Update(conversation/summary.md)
+  ⎿  Added 22 lines
+      44  8. **Controller iterations** (owner-written): fixed-timer → beh
+          avior-tree with
+      45     protected left phases → tuning.
+      46  
+      47 +### Session 3 — review, controls, signal cleanup, and tooling (
+         +this session)                                                  
+      48 +                                                               
+      49 +9. **Code review.** A five-axis review (correctness / readabili
+         +ty / architecture /                                            
+      50 +   security / performance) over the finished `cars.ts` and the 
+         +controller —                                                   
+      51 +   surfaced approach-phase overlap gaps, a controller timing of
+         +f-by-one, and dead                                             
+      52 +   code.                                                       
+      53 +10. **Control panel.** Added a right-side on/off toggle wired t
+         +o the controller's                                             
+      54 +    `enable()`/`disable()`.                                    
+      55 +11. **Signal-state cleanup.** Removed flashing-yellow from `Sig
+         +nals` (and the                                                 
+      56 +    enum) and added an `Off` state that renders dark — so blink
+         +ing becomes the                                                
+      57 +    Controller's job (it toggles Yellow ↔ Off itself rather tha
+         +n the signal                                                   
+      58 +    owning a blink clock).                                     
+      59 +12. **Controller completion** (owner-written). Refactored to   
+      60 +    `buildTrafficController(api)` with the API injected (droppi
+         +ng the                                                         
+      61 +    `window.intersection` global), and `enable()`/`disable()` d
+         +riving the                                                     
+      62 +    Yellow ↔ Off blink.                                        
+      63 +13. **Dropped Bun for esbuild + npm.** A single `npm start` bui
+         +lds and serves;                                                
+      64 +    `npm run build` chains `tsc` then bundles to `dist/`. No ru
+         +ntime dependency on                                            
+      65 +    Bun.                                                       
+      66 +14. **Doc refresh.** Brought `CLAUDE.md` current, rewrote the `
+         +README` as the                                                 
+      67 +    submission write-up, and renumbered the transcripts.       
+      68 +                                                               
+      69  ## What Claude built
+      70  
+      71  - The entire visual/geometry layer: projection/camera, the pinw
+          heel road geometry and
+
+⏺ Added a "Session 3" section covering the high-level points since the summary
+  ended: the code review, the control panel, the flashing-yellow → Off cleanup,
+  the owner-written controller completion, the Bun → esbuild/npm switch, and the
+  doc refresh. Committing it (matching the doc-commit pattern):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Done. conversation/summary.md now carries the full story through this session,
+  committed as e023213, and the working tree is clean.
+
+  The summary's new Session 3 section captures the high-level arc since it left
+  off:
+  1. The five-axis code review
+  2. The control panel (on/off toggle)
+  3. Flashing-yellow removed → Off state, blinking handed to the controller
+  4. Controller completion (buildTrafficController(api), enable/disable Yellow ↔
+  Off)
+  5. Bun → esbuild + npm
+  6. Doc refresh (CLAUDE.md, README, transcripts)
+
+  That's a clean stopping point — everything committed. (The npm start server is
+  still up on :3000 if you want to kill it: pkill -f "build.mjs".)
+
+✻ Cooked for 1m 20s
