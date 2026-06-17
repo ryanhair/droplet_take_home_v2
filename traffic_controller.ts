@@ -1,19 +1,7 @@
 // ---------------------------------------------------------------------------
 // traffic_controller.ts — the external Controller (ADR-0001).
-//
-// This is a CLIENT of the Simulation, not part of it. It owns signal-timing
-// policy: read demand via window.intersection.demand(...) and drive the lights
-// via window.intersection.setSignal(...). The real timing logic is yours.
 // ---------------------------------------------------------------------------
-import { Approach, Movement, SignalState } from "./types";
-
-const api = window.intersection;
-
-//   api.setTurnChance(Approach.North, TurnDirection.Left, 0.25);
-//
-// Example call (the public API is fully in place by the time this runs):
-// api.setSignal(Approach.North, Movement.Through, SignalState.Green);
-// if (api.demand(Approach.North, Movement.Through)) {}
+import { Approach, Movement, SignalState, type IntersectionApi } from "./types";
 
 type Node = () => boolean;
 
@@ -43,7 +31,7 @@ enum IntersectionState {
   Stopped,
 }
 
-function clearSignals() {
+function clearSignals(api: IntersectionApi) {
   api.setSignal(Approach.North, Movement.Left, SignalState.Red);
   api.setSignal(Approach.South, Movement.Left, SignalState.Red);
   api.setSignal(Approach.East, Movement.Left, SignalState.Red);
@@ -54,7 +42,11 @@ function clearSignals() {
   api.setSignal(Approach.West, Movement.Through, SignalState.Red);
 }
 
-function updateSignals(phase: IntersectionState, isYellow: boolean) {
+function updateSignals(
+  api: IntersectionApi,
+  phase: IntersectionState,
+  isYellow: boolean,
+) {
   const signalState = isYellow ? SignalState.Yellow : SignalState.Green;
   if (phase === IntersectionState.NorthSouthLeft) {
     api.setSignal(Approach.North, Movement.Left, signalState);
@@ -71,7 +63,7 @@ function updateSignals(phase: IntersectionState, isYellow: boolean) {
   }
 }
 
-const intersection = {
+const state = {
   order: [
     IntersectionState.NorthSouthLeft,
     IntersectionState.NorthSouth,
@@ -84,49 +76,95 @@ const intersection = {
   yellowDuration: 3, // seconds
   greenDuration: 6,
   arrowDuration: 2,
+  isDisabled: false,
+  isBlinkOn: false,
 };
 
 const setPhase = (phase: IntersectionState, isYellow: boolean) => {
-  intersection.current = phase;
-  intersection.isYellow = isYellow;
-  intersection.elapsed = 0;
+  state.current = phase;
+  state.isYellow = isYellow;
+  state.elapsed = 0;
 };
 
 const isTimerExpired = () => {
   return (
-    intersection.elapsed >=
-    (intersection.isYellow
-      ? intersection.yellowDuration
-      : intersection.current === IntersectionState.NorthSouthLeft ||
-          intersection.current === IntersectionState.EastWestLeft
-        ? intersection.arrowDuration
-        : intersection.greenDuration)
+    state.elapsed >=
+    (state.isYellow
+      ? state.yellowDuration
+      : state.current === IntersectionState.NorthSouthLeft ||
+          state.current === IntersectionState.EastWestLeft
+        ? state.arrowDuration
+        : state.greenDuration)
   );
 };
 
 const advance = () => {
-  if (!intersection.isYellow) {
-    setPhase(intersection.current, true);
+  if (!state.isYellow) {
+    setPhase(state.current, true);
     return true;
   }
 
-  const index = intersection.order.indexOf(intersection.current);
-  setPhase(intersection.order[(index + 1) % intersection.order.length], false);
+  const index = state.order.indexOf(state.current);
+  setPhase(state.order[(index + 1) % state.order.length], false);
   return true;
 };
 
-const tick = () => {
-  clearSignals();
-  updateSignals(intersection.current, intersection.isYellow);
-  intersection.elapsed++;
+const isDisabled = () => state.isDisabled;
+
+const setAllSignals = (api: IntersectionApi, state: SignalState) => {
+  api.setSignal(Approach.North, Movement.Left, state);
+  api.setSignal(Approach.South, Movement.Left, state);
+  api.setSignal(Approach.East, Movement.Left, state);
+  api.setSignal(Approach.West, Movement.Left, state);
+  api.setSignal(Approach.North, Movement.Through, state);
+  api.setSignal(Approach.South, Movement.Through, state);
+  api.setSignal(Approach.East, Movement.Through, state);
+  api.setSignal(Approach.West, Movement.Through, state);
+};
+
+const tick = (api: IntersectionApi) => {
+  clearSignals(api);
+  updateSignals(api, state.current, state.isYellow);
+  state.elapsed++;
   return true;
 };
 
-const changePhaseBranch = Sequence([isTimerExpired, advance]);
-const defaultBranch = tick;
+const processBlinkingYellow = (api: IntersectionApi) => {
+  state.isBlinkOn = !state.isBlinkOn;
+  if (state.isBlinkOn) {
+    state.isYellow = false;
+    setAllSignals(api, SignalState.Yellow);
+  } else {
+    setAllSignals(api, SignalState.Off);
+  }
+  return true;
+};
 
-const tree = Selector([changePhaseBranch, defaultBranch]);
+interface TrafficController {
+  disable: () => void;
+  enable: () => void;
+}
 
-setInterval(tree, 1000);
+export function buildTrafficController(
+  api: IntersectionApi,
+): TrafficController {
+  const changePhaseBranch = Sequence([isTimerExpired, advance]);
+  const defaultBranch = () => tick(api);
+  const disabledBranch = Sequence([
+    isDisabled,
+    () => processBlinkingYellow(api),
+  ]);
 
-export {};
+  const tree = Selector([disabledBranch, changePhaseBranch, defaultBranch]);
+
+  setInterval(tree, 1000);
+
+  return {
+    disable: () => {
+      state.isDisabled = true;
+    },
+    enable: () => {
+      state.isDisabled = false;
+    },
+  };
+}
