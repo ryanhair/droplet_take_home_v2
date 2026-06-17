@@ -1,37 +1,29 @@
-# Code Challenges
+# Intersection
 
-We want to see that you can write great code and build excellent things. Whiteboard coding live in front of strangers is stressful and doesn't match how we actually work. Instead, we're sending you a small code challenge. You can pick from [`INTERSECTION.md`](./INTERSECTION.md) or [`WEBHOOK_DELIVERY.md`](./WEBHOOK_DELIVERY.md).
+I chose to build the simulated intersection.
 
-Use whatever language and tech stack you're most comfortable with.
+In this case, I decided to use the Browser's canvas API, as I hadn't gotten the chance to work with it much. For most apps, I use a stack like Vite, React, Vitest, etc, but for this I thought I would keep it very simple and build most things from scratch. To be fair, many parts were written by AI, but I kept specific pieces for me to own completely.
 
-Spend between two and six hours on this.
+## Running the app
 
-Just like in real life, you can use the internet. **Do not** use someone else's solution. Use good judgement. Googling how to read in a file is fine. Googling general approaches to understand the solution space is fine. Googling for someone's solution or just copy-pasting LLM output is not fine.
+Simply run `npm run start`
 
-The goal is to see how you write code and build things. Can you decide on and implement an algorithm? What data structures do you use? Do you have good taste and judgement? Where do you invest time polishing the user experience? How do you organize your code? What parts of the problem seem most important to solve first?
+## How I built this
 
-## LLM Use
+**NOTE: Transcripts are under `conversation`. I summarized the conversations under `conversations/summary.md`.**
 
-Droplet uses LLMs to do [great software engineering](https://jamison.dance/02-02-2026/software-engineering-with-llms). You should too! Don't just copy-paste the spec to a robot and submit the output. Your use of LLMs should enable you to get more done and build a better solution. It should be better, faster, show more taste, or in some way benefit users. Use the added capacity the robots provide to produce better technical output and better user outcomes.
+I decided I'd have Claude write a canvas traffic intersection, set at a ~30 degree angle from above, giving a sense of perspective a little offset from directly above. I wanted it to feel more real-life, so I decided to render lights facing the direction of the cars approach, like real-life, but give indications to the viewer of what the light actually is by having a small bulb sit at the top of each light on the bar. This was all built without much architectural planning, with the plan to get roads and traffic lights built, with an API to toggle each traffic light individually. I specifically stated that I wanted an intersection with an API to control each individual light.
 
-**Include the transcript** of your session along with your submission. Good use of AI is a skill. Show off that skill! If you use LLMs and don't include the transcripts we'll assume you didn't read this section carefully enough.
+I decided that I would personally write the traffic controller to manage the traffic lights. I had Claude build cars and movement, but stepped that back, and had it just build the car renderer. I decided I'd work on car updates myself, along with the controller.
 
-## Rubric
+After spending too much time on car logic, I decided to commit what I had and have Claude finish the rest. I got movement through the straight lanes, as well as cars pretty well slowing down and stopping when approaching the car ahead of them, or an intersection. If you want to see that, you can view commit 42dcf27.
 
-We'll evaluate submissions on the following criteria:
+I researched different ways to handle the traffic light controller, and started with a state machine, but realized that trying to represent different real-world situations would cause a combinatorial explosion in possible states. For example, to represent the state with a flat state machine, I would have to model each combination of direction + light color, like north-south left turn green, north-south left turn yellow, north-south straight green, etc. Add in more states like disabling the intersection, or eventual emergency handling, and it would be absolutely crazy.
 
-- Does it work?
-- Does it demonstrate good taste?
-- Does it implement the features you decided to tackle?
-- Is it high quality and polished?
-- Did you communicate clearly in the README?
-- Is the code easy to understand and modify?
-- Does it demonstrate great LLM-assisted software engineering?
+I decided to research different ways to handle this, and settled on a behavior tree. It took me a bit to understand them, but it made it significantly cleaner to represent state and transitions.
 
-## Instructions For Submission
+Adding a toggle between flashing yellow and normal behavior was easy to do with a behavior tree, though I did have AI remove the external flashing behavior so I could handle toggling between yellow and off in the behavior tree. Note that I _didn't_ implement car movement through flashing yellow, it's just treated as a complete stop, as I didn't have any more time.
 
-Please email [gabby@droplet.io](mailto:gabby@droplet.io) and [jamison@droplet.io](mailto:jamison@droplet.io) a .zip or a link to a source code repository containing your code. Include a `README.md` file with notes on how to run your code, your design thoughts, transcripts of LLM sessions, etc.
+I decided to stop at that point. There are still obviously missing pieces: there are a bunch more different traffic light states I could handle, and there are broken parts to the simulation, such as cars that are going to move into the left turn lane driving through other cars until they turn (they act like they have their own lane that happens to intersect in physical space with the left straight lane), but I decided I had to stop adding features at some point. Cars don't come into the view perfectly cleanly, and cars overlap at the borders because they get spawned on a timer regardless if traffic has built up.
 
-Please email us if anything in the instructions is confusing. We've tried to leave space for creativity and problem-solving, but we also don't want you becoming frustrated or stuck.
-
-Good luck!
+If I put more time into it, I would have fixed the above issues, as well as adding controls to the UI to alllow the user to affect how traffic flow from each side (spawn rate per side), car speed controls, etc.
