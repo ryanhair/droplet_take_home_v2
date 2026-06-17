@@ -17,12 +17,7 @@ import { Scene } from "./scene";
 import { Roads } from "./roads";
 import { Signals } from "./signals";
 import { Cars } from "./cars";
-
-declare global {
-  interface Window {
-    intersection: IntersectionApi;
-  }
-}
+import { buildTrafficController } from "./traffic_controller";
 
 // ---------------------------------------------------------------------------
 // Simulation: drives every component through the update/render contract and
@@ -76,6 +71,7 @@ const cars = new Cars(scene, signals);
 
 // render order: Roads → Cars → Signals
 const sim = new Simulation(signals, cars, [roads, cars, signals]);
+const trafficController = buildTrafficController(sim);
 
 function resize(): void {
   const r = canvas.getBoundingClientRect();
@@ -95,11 +91,28 @@ function loop(now: number): void {
   requestAnimationFrame(loop);
 }
 
-window.intersection = sim;
+// ---------------------------------------------------------------------------
+// Control panel: toggle the signal program on/off. The controller boots into
+// its running cycle, so the switch starts "on".
+// ---------------------------------------------------------------------------
+function setupControls(
+  controller: ReturnType<typeof buildTrafficController>,
+): void {
+  const toggle = document.getElementById("lights-toggle");
+  const sub = document.getElementById("lights-sub");
+  if (!toggle || !sub) return;
+  let enabled = true;
+  toggle.addEventListener("click", () => {
+    enabled = !enabled;
+    toggle.classList.toggle("on", enabled);
+    toggle.setAttribute("aria-checked", String(enabled));
+    sub.textContent = enabled ? "Running" : "Off";
+    if (enabled) controller.enable();
+    else controller.disable();
+  });
+}
+
+setupControls(trafficController);
 window.addEventListener("resize", resize);
 resize();
 requestAnimationFrame(loop);
-
-// The external Controller owns signal-timing policy; load it last so the public
-// API is in place before it runs.
-import("./traffic_controller");

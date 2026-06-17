@@ -38,11 +38,91 @@
         width: 100%;
         height: 100%;
       }
+      #panel {
+        flex: 0 0 248px;
+        border-left: 1px solid #262a31;
+        background: #181b20;
+        padding: 20px;
+        overflow-y: auto;
+      }
+      #panel h1 {
+        margin: 0 0 16px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8b93a1;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .row-title {
+        font-size: 14px;
+        color: #e7e9ee;
+      }
+      .row-sub {
+        margin-top: 2px;
+        font-size: 12px;
+        color: #8b93a1;
+      }
+      .switch {
+        position: relative;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 26px;
+        padding: 0;
+        border: none;
+        border-radius: 13px;
+        background: #3a3f48;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+      .switch.on {
+        background: #34c759;
+      }
+      .switch .knob {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.15s ease;
+      }
+      .switch.on .knob {
+        transform: translateX(18px);
+      }
+      .switch:focus-visible {
+        outline: 2px solid #6aa7ff;
+        outline-offset: 2px;
+      }
     </style>
   </head>
   <body>
     <div id="app">
       <div id="stage"><canvas id="c"></canvas></div>
+      <aside id="panel">
+        <h1>Controls</h1>
+        <div class="row">
+          <div>
+            <div class="row-title">Traffic lights</div>
+            <div class="row-sub" id="lights-sub">Running</div>
+          </div>
+          <button
+            id="lights-toggle"
+            class="switch on"
+            role="switch"
+            aria-checked="true"
+            aria-label="Toggle traffic lights"
+          >
+            <span class="knob"></span>
+          </button>
+        </div>
+      </aside>
     </div>
     <script type="module" src="./intersection.ts"></script>
   </body>
