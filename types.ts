@@ -16,7 +16,7 @@ export enum SignalState {
   Red = "red",
   Yellow = "yellow",
   Green = "green",
-  FlashingYellow = "flashing-yellow",
+  Off = "off",
 }
 
 // A signalized flow through the intersection for an approach.

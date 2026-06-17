@@ -1,9 +1,10 @@
 // ---------------------------------------------------------------------------
 // signals.ts — the Signals component: per-approach mast-arm traffic lights.
-// Owns one state per movement per approach, advances a blink clock, and renders
-// the posts/arms/heads as true 3-D objects (off-axis heads foreshorten; only the
-// camera-facing approach shows lit lamps). A tiny always-on indicator dot on top
-// of each head keeps every signal's state readable from above.
+// Owns one state per movement per approach and renders the posts/arms/heads as
+// true 3-D objects (off-axis heads foreshorten; only the camera-facing approach
+// shows lit lamps). A tiny always-on indicator dot on top of each head keeps
+// every signal's state readable from above. An Off state renders dark (no lit
+// lamp); any blinking is the controller's job (it toggles state via the API).
 //
 // Mechanism only (ADR-0001): exposes set() and a read-only stateOf() (SignalView);
 // it never reads Cars.
@@ -46,13 +47,12 @@ const LAMP: Record<LampColor, { lit: string; glow: string; dark: string }> = {
 };
 const OFF = "#1c1c1c";
 
-// which lamp color is lit for a state right now (null = dark)
-function litColor(state: SignalState, blinkOn: boolean): LampColor | null {
+// which lamp color is lit for a state (null = dark, e.g. Off)
+function litColor(state: SignalState): LampColor | null {
   if (state === SignalState.Red) return "red";
   if (state === SignalState.Green) return "green";
   if (state === SignalState.Yellow) return "yellow";
-  if (state === SignalState.FlashingYellow) return blinkOn ? "yellow" : null;
-  return null;
+  return null; // Off
 }
 
 // arch profile along the arm
@@ -71,9 +71,6 @@ export class Signals implements Component, SignalView {
     [Approach.West]: { through: SignalState.Red, left: SignalState.Red },
   };
 
-  private phase = 0; // blink clock (seconds); blinkOn = (phase % 1) < 0.5
-  private blinkOn = true;
-
   constructor(private scene: Scene) {}
 
   // --- public mechanism ---------------------------------------------------
@@ -86,9 +83,8 @@ export class Signals implements Component, SignalView {
   }
 
   // --- game-loop contract -------------------------------------------------
-  update(dt: number): void {
-    this.phase += dt;
-    this.blinkOn = this.phase % 1 < 0.5;
+  update(_dt: number): void {
+    // signal state changes only via set(); nothing to advance per frame
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -185,7 +181,6 @@ export class Signals implements Component, SignalView {
   private drawSignal(ctx: CanvasRenderingContext2D, app: Approach): void {
     const out = LEGS[app].out;
     const sig = this.state[app];
-    const blinkOn = this.blinkOn;
     const w0 = Math.max(
       2,
       7 * this.scene.pxAt(this.proj3(app, POST_D, POST_S, POST_TOP_Z).depth),
@@ -253,18 +248,8 @@ export class Signals implements Component, SignalView {
       const state = h.kind === "left" ? sig.left : sig.through;
       const ind = this.proj3(app, POST_D, h.s, aZ + 4);
       const ri = Math.max(1.4, 2.4 * this.scene.pxAt(ind.depth));
-      if (state === SignalState.FlashingYellow)
-        this.drawLamp(ctx, ind.x, ind.y, ri, "yellow", blinkOn);
-      // for red/yellow/green the enum value is itself the lamp-color key
-      else
-        this.drawLamp(
-          ctx,
-          ind.x,
-          ind.y,
-          ri,
-          state as unknown as LampColor,
-          true,
-        );
+      const indColor = litColor(state); // null when Off -> dark dot
+      this.drawLamp(ctx, ind.x, ind.y, ri, indColor, indColor !== null);
 
       // only show the head's face lamps when it faces the camera
       const [hx, hy] = this.scene.legXY(app, POST_D, h.s);
@@ -283,7 +268,7 @@ export class Signals implements Component, SignalView {
       const red = this.proj3(app, POST_D, h.s, midZ + gap);
       const yel = this.proj3(app, POST_D, h.s, midZ);
       const grn = this.proj3(app, POST_D, h.s, midZ - gap);
-      const lit = litColor(state, blinkOn);
+      const lit = litColor(state);
       if (h.kind === "left") {
         this.drawArrowGlyph(ctx, red.x, red.y, r, "red", lit === "red");
         this.drawArrowGlyph(ctx, yel.x, yel.y, r, "yellow", lit === "yellow");

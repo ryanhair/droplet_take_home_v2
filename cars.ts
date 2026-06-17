@@ -325,7 +325,7 @@ export class Cars implements Component {
   }
 
   private canProceed(state: SignalState): boolean {
-    return state === SignalState.Green || state === SignalState.FlashingYellow;
+    return state === SignalState.Green;
   }
 
   // Stop for a red/yellow light only while still approaching the line. Brakes
