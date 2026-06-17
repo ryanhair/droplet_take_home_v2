@@ -4,29 +4,33 @@ Context for working in this repo. This is a take-home challenge: model a
 four-way traffic intersection (see `INTERSECTION.md` for the original prompt,
 `README.md` for the challenge framing). The implementation is a `<canvas>`
 simulation rendered in a slightly-oblique top-down 3D view, written in
-TypeScript and run via Bun with **no build step**.
+TypeScript, bundled with **esbuild**, and run on plain **Node** (no Bun) — a
+single `npm` command builds and serves it.
 
 > The migration from the original plain-JS files to this component-based
 > TypeScript architecture is **done**. `CONTEXT.md` is the glossary;
 > `docs/adr/` holds the decisions; `PLAN.md` is the (now-completed) migration
 > spec, kept for reference.
 
-> **Ownership:** the user personally owns (and writes) two things — the
-> `traffic_controller` signal-timing policy, and **car movement**
-> (`Cars.update` + `Cars.demand`). Both are currently **stubs** with
-> `// TODO(you)` markers. Agents may refine the stubs' interface but must not
-> implement their logic. Everything else is fair game.
+> **Ownership:** the `traffic_controller` signal-timing policy is the user's —
+> they write and own it (currently a behavior-tree controller with an
+> enable/disable toggle). **Car movement** (`Cars.update` + `Cars.demand`) is now
+> fully implemented; the rest of the sim (geometry, rendering, the public facade)
+> is fair game.
 
 ## Running / viewing
 
 ```
-bun intersection.html       # or: bun start
+npm install      # one-time: esbuild + typescript
+npm start        # build + serve on http://localhost:3000 (rebuilds on change)
 ```
 
-Bun's HTML entrypoint serves the page and transpiles the TS module graph on the
-fly (no bundler, no `tsc` emit, no dependencies). The animation runs on
-`requestAnimationFrame`. `tsc --noEmit` (via `bunx tsc --noEmit`) type-checks
-the project for the editor/CI; Bun runs regardless.
+`npm start` runs `node build.mjs --serve`: esbuild bundles the TS module graph
+(entry `intersection.ts`) into `dist/intersection.js` and serves the folder, with
+`intersection.html` at `/` (via esbuild's `fallback`). `npm run build` emits a
+minified `dist/` after a `tsc --noEmit` type-check; `npm run typecheck` runs the
+check alone. `dist/` and `node_modules/` are git-ignored. The animation runs on
+`requestAnimationFrame`.
 
 For agent verification, the `browse` gstack skill can screenshot it: start the
 server, then `browse goto http://localhost:3000/`, wait a second, and
@@ -51,9 +55,9 @@ Components draw against an injected **Scene**: a pure geometry + camera service
 external **Controller** (`traffic_controller.ts`) owns signal-timing policy and
 drives the sim only through the public API. `Cars` produce **demand** (is a car
 waiting for an approach + movement), surfaced as a public getter the Controller
-reads; `Signals` never reads `Cars`. A future read-only `SignalView`
-(`Signals.stateOf`) lets `Cars` obey lights — the interface exists, the Cars
-wiring + braking is deferred. No component cycle, no shared mutable state.
+reads; `Signals` never reads `Cars`. A read-only `SignalView` (`Signals.stateOf`)
+is injected into `Cars` so they obey the lights (brake at the stop line). No
+component cycle, no shared mutable state.
 
 ## Module DAG (acyclic)
 
@@ -67,36 +71,40 @@ scene.ts        class Scene implements the Scene interface + shared geometry
 roads.ts        class Roads    implements Component.  ┐
 signals.ts      class Signals  implements Component.  ├ each imports scene.ts + types.ts
 cars.ts         class Cars     implements Component.  ┘
-intersection.ts ENTRY: Simulation (composition root + game loop + public facade)
-                + DOM bootstrap. Imports the above; dynamically imports
-                traffic_controller last (so the API is in place first).
-traffic_controller.ts  external Controller stub; imports the enums and uses the
-                       typed window.intersection.
+intersection.ts ENTRY: Simulation (composition root + game loop + the
+                IntersectionApi facade) + DOM bootstrap + control-panel wiring.
+                Builds the controller via buildTrafficController(sim).
+traffic_controller.ts  external Controller; exports buildTrafficController(api)
+                       and drives the sim through the injected IntersectionApi.
 ```
 
-`intersection.html` loads **only**
-`<script type="module" src="./intersection.ts">`.
+`intersection.html` loads **only** the bundled
+`<script type="module" src="./dist/intersection.js">` (esbuild output; see
+"Running / viewing").
 
 ## Enums (the type system is the guard — no runtime validation)
 
 In `types.ts`, string enums used everywhere including the public boundary:
 `Approach` (north/south/east/west), `SignalState`
-(red/yellow/green/flashing-yellow), `Movement` (through/left), `TurnDirection`
+(red/yellow/green/off), `Movement` (through/left), `TurnDirection`
 (left/right). The Controller imports these. Car **colors** stay a data table
-(hex + weight); **lamp color** is derived from `SignalState`.
+(hex + weight); **lamp color** is derived from `SignalState` (`off` renders
+dark). Any blinking is the Controller's job — it toggles state via the API.
 
-## Public API (`window.intersection`, typed `IntersectionApi`)
+## Public API (`IntersectionApi`)
 
-The facade lives on the `Simulation` and delegates to components:
+The `Simulation` implements `IntersectionApi` and delegates to components:
 
 ```ts
-intersection.setSignal(approach, movement, state); // -> Signals.set
-intersection.setTurnChance(approach, direction, chance); // -> Cars.setTurnChance
-intersection.demand(approach, movement): boolean; // <- Cars.demand (Controller reads)
+setSignal(approach, movement, state); // -> Signals.set
+setTurnChance(approach, direction, chance); // -> Cars.setTurnChance
+demand(approach, movement): boolean; // <- Cars.demand (Controller reads)
 ```
 
-All enum-typed; `window.intersection` is declared via `declare global`. There is
-no on-page control panel (removed by design).
+All enum-typed. The facade is passed to the Controller by injection
+(`buildTrafficController(sim)`), not exposed on `window`. A right-side **control
+panel** (`#panel` in `intersection.html`, wired in `intersection.ts`) toggles the
+controller on/off.
 
 ## Coordinate systems (important)
 
@@ -147,14 +155,14 @@ through/right heads show round lamps. `render` depth-sorts far→near. Exposes
 
 ### Cars (`cars.ts`)
 A single fleet component owning a reusable **pool** (`acquire`/`release`; only
-allocates when all are busy). **AGENT-owned:** the `Car` type, the pool, the
-weighted color table + picker, turn-chance storage + `setTurnChance`, and
-`render` (projects a rectangle oriented by `heading`, filled with the car color,
-lifted to `CAR_Z`). **USER-owned (currently stubbed):**
-- `update(dt)` — spawning, advancing, lane changes, turns, retiring, obeying
-  signals. The stub seeds a few stationary cars (one per approach, inner through
-  lane) so `render` is exercised. Marked `// TODO(you): movement`.
-- `demand(approach, movement)` — stub returns `false`. Marked `// TODO(you)`.
+allocates when all are busy), the weighted color table, and `render` (projects a
+rectangle oriented by `heading`, lifted to `CAR_Z`). `update(dt)` runs the full
+movement model: per-approach spawning, accel/decel with same-lane car-following,
+signal obedience (straight/right obey `through`, left obeys `left`; committed
+once past the stop line), and 3-phase turns (approach/merge → 90° arc → exit,
+geometry from the original `cars.js`). `demand(approach, movement)` reports
+whether a car is waiting at the line for that movement — the sensor the
+Controller reads.
 
 **Car render contract** (the seam): `render` depends on exactly `active`, `x`,
 `y`, `heading` (unit vector), `color`. `update` must populate them; the user may
@@ -162,14 +170,14 @@ add movement fields freely. `z` is a render constant (`CAR_Z`), not per-car.
 
 ## Not done yet / next steps
 
-- **Car movement** — `Cars.update` is a stub (stationary seed cars). The user
-  writes spawning / through-lane travel / left+right turns / retirement.
-- **Signal obedience + collisions** — cars don't yet read `SignalView` or brake;
-  the `stateOf` interface exists, the Cars wiring is deferred.
-- **`traffic_controller.ts`** — a stub. The spec's signal behavior (timer-driven
-  changes, opposing left-turn phasing, vehicle sensors via `demand`, a
-  pedestrian walk phase) is the user's to write; it drives the sim via the
-  public API.
+- **No in-box collision/yield** — cars may overlap inside the intersection; only
+  same-lane following distance applies on approach.
+- **Controller policy** — `traffic_controller.ts` is the user's: a behavior-tree
+  controller (fixed-timer phases incl. protected lefts, plus an enable/disable
+  blink). Demand-actuated timing and a pedestrian phase are open.
+- **Disabled-state car behavior** — cars treat `Off`/`Yellow` as stop, so they
+  hold when the program is off; nuanced behavior (creep, flashing-signal rules)
+  is unhandled.
 
 ## Conventions
 
