@@ -44,6 +44,28 @@ session.
 8. **Controller iterations** (owner-written): fixed-timer → behavior-tree with
    protected left phases → tuning.
 
+### Session 3 — review, controls, signal cleanup, and tooling (this session)
+
+9. **Code review.** A five-axis review (correctness / readability / architecture /
+   security / performance) over the finished `cars.ts` and the controller —
+   surfaced approach-phase overlap gaps, a controller timing off-by-one, and dead
+   code.
+10. **Control panel.** Added a right-side on/off toggle wired to the controller's
+    `enable()`/`disable()`.
+11. **Signal-state cleanup.** Removed flashing-yellow from `Signals` (and the
+    enum) and added an `Off` state that renders dark — so blinking becomes the
+    Controller's job (it toggles Yellow ↔ Off itself rather than the signal
+    owning a blink clock).
+12. **Controller completion** (owner-written). Refactored to
+    `buildTrafficController(api)` with the API injected (dropping the
+    `window.intersection` global), and `enable()`/`disable()` driving the
+    Yellow ↔ Off blink.
+13. **Dropped Bun for esbuild + npm.** A single `npm start` builds and serves;
+    `npm run build` chains `tsc` then bundles to `dist/`. No runtime dependency on
+    Bun.
+14. **Doc refresh.** Brought `CLAUDE.md` current, rewrote the `README` as the
+    submission write-up, and renumbered the transcripts.
+
 ## What Claude built
 
 - The entire visual/geometry layer: projection/camera, the pinwheel road geometry and
