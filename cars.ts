@@ -73,16 +73,88 @@ type TurnConfig = {
 };
 
 const LEFT_TURNS: Record<Approach, TurnConfig> = {
-  [Approach.South]: { cx: -LT_R, cy: -LT_DA, r: LT_R, dir: 1, t0: 0, t1: HP, dA: LT_DA, exit: [-1, 0] },
-  [Approach.North]: { cx: LT_R, cy: LT_DA, r: LT_R, dir: 1, t0: 2 * HP, t1: 3 * HP, dA: LT_DA, exit: [1, 0] },
-  [Approach.West]: { cx: -LT_DA, cy: LT_R, r: LT_R, dir: 1, t0: 3 * HP, t1: 4 * HP, dA: LT_DA, exit: [0, 1] },
-  [Approach.East]: { cx: LT_DA, cy: -LT_R, r: LT_R, dir: 1, t0: HP, t1: 2 * HP, dA: LT_DA, exit: [0, -1] },
+  [Approach.South]: {
+    cx: -LT_R,
+    cy: -LT_DA,
+    r: LT_R,
+    dir: 1,
+    t0: 0,
+    t1: HP,
+    dA: LT_DA,
+    exit: [-1, 0],
+  },
+  [Approach.North]: {
+    cx: LT_R,
+    cy: LT_DA,
+    r: LT_R,
+    dir: 1,
+    t0: 2 * HP,
+    t1: 3 * HP,
+    dA: LT_DA,
+    exit: [1, 0],
+  },
+  [Approach.West]: {
+    cx: -LT_DA,
+    cy: LT_R,
+    r: LT_R,
+    dir: 1,
+    t0: 3 * HP,
+    t1: 4 * HP,
+    dA: LT_DA,
+    exit: [0, 1],
+  },
+  [Approach.East]: {
+    cx: LT_DA,
+    cy: -LT_R,
+    r: LT_R,
+    dir: 1,
+    t0: HP,
+    t1: 2 * HP,
+    dA: LT_DA,
+    exit: [0, -1],
+  },
 };
 const RIGHT_TURNS: Record<Approach, TurnConfig> = {
-  [Approach.South]: { cx: RT_C, cy: -RT_DA, r: RT_R, dir: -1, t0: 2 * HP, t1: HP, dA: RT_DA, exit: [1, 0] },
-  [Approach.North]: { cx: -RT_C, cy: RT_DA, r: RT_R, dir: -1, t0: 0, t1: -HP, dA: RT_DA, exit: [-1, 0] },
-  [Approach.East]: { cx: RT_DA, cy: RT_C, r: RT_R, dir: -1, t0: -HP, t1: -2 * HP, dA: RT_DA, exit: [0, 1] },
-  [Approach.West]: { cx: -RT_DA, cy: -RT_C, r: RT_R, dir: -1, t0: HP, t1: 0, dA: RT_DA, exit: [0, -1] },
+  [Approach.South]: {
+    cx: RT_C,
+    cy: -RT_DA,
+    r: RT_R,
+    dir: -1,
+    t0: 2 * HP,
+    t1: HP,
+    dA: RT_DA,
+    exit: [1, 0],
+  },
+  [Approach.North]: {
+    cx: -RT_C,
+    cy: RT_DA,
+    r: RT_R,
+    dir: -1,
+    t0: 0,
+    t1: -HP,
+    dA: RT_DA,
+    exit: [-1, 0],
+  },
+  [Approach.East]: {
+    cx: RT_DA,
+    cy: RT_C,
+    r: RT_R,
+    dir: -1,
+    t0: -HP,
+    t1: -2 * HP,
+    dA: RT_DA,
+    exit: [0, 1],
+  },
+  [Approach.West]: {
+    cx: -RT_DA,
+    cy: -RT_C,
+    r: RT_R,
+    dir: -1,
+    t0: HP,
+    t1: 0,
+    dA: RT_DA,
+    exit: [0, -1],
+  },
 };
 
 // --- Car ------------------------------------------------------------------
@@ -144,10 +216,38 @@ export class Cars implements Component {
   private pool: Car[] = [];
 
   private approachData: Record<Approach, ApproachData> = {
-    [Approach.North]: { leftTurnChance: 0.2, rightTurnChance: 0.2, spawnRate: 1.2, spawnVariance: 0.8, timeToNextSpawn: null, cars: [] },
-    [Approach.South]: { leftTurnChance: 0.2, rightTurnChance: 0.2, spawnRate: 1, spawnVariance: 0.5, timeToNextSpawn: null, cars: [] },
-    [Approach.East]: { leftTurnChance: 0.2, rightTurnChance: 0.2, spawnRate: 1, spawnVariance: 0.5, timeToNextSpawn: null, cars: [] },
-    [Approach.West]: { leftTurnChance: 0.2, rightTurnChance: 0.2, spawnRate: 1, spawnVariance: 0.5, timeToNextSpawn: null, cars: [] },
+    [Approach.North]: {
+      leftTurnChance: 0.2,
+      rightTurnChance: 0.2,
+      spawnRate: 0.6,
+      spawnVariance: 0.8,
+      timeToNextSpawn: null,
+      cars: [],
+    },
+    [Approach.South]: {
+      leftTurnChance: 0.2,
+      rightTurnChance: 0.2,
+      spawnRate: 0.8,
+      spawnVariance: 0.5,
+      timeToNextSpawn: null,
+      cars: [],
+    },
+    [Approach.East]: {
+      leftTurnChance: 0.2,
+      rightTurnChance: 0.2,
+      spawnRate: 0.4,
+      spawnVariance: 0.5,
+      timeToNextSpawn: null,
+      cars: [],
+    },
+    [Approach.West]: {
+      leftTurnChance: 0.2,
+      rightTurnChance: 0.2,
+      spawnRate: 0.4,
+      spawnVariance: 0.5,
+      timeToNextSpawn: null,
+      cars: [],
+    },
   };
 
   constructor(
@@ -235,7 +335,11 @@ export class Cars implements Component {
     if (c.phase !== "approach") return false; // committed once turning
     const dist = c.d - STOP_D;
     if (dist <= 0) return false; // already crossed the line
-    if (this.canProceed(this.signals.stateOf(c.approach, this.governingMovement(c))))
+    if (
+      this.canProceed(
+        this.signals.stateOf(c.approach, this.governingMovement(c)),
+      )
+    )
       return false;
     const stopDist = (c.currentSpeed * c.currentSpeed) / (2 * c.desiredSpeed);
     return dist <= stopDist + CAR_LEN;
@@ -258,18 +362,26 @@ export class Cars implements Component {
     if (c.phase === "approach") {
       c.d -= c.currentSpeed * dt;
       const s = c.turn
-        ? laneChangeLat(c.d, c.lane, c.turn === TurnDirection.Left ? LANE_LEFT : LANE_RIGHT)
+        ? laneChangeLat(
+            c.d,
+            c.lane,
+            c.turn === TurnDirection.Left ? LANE_LEFT : LANE_RIGHT,
+          )
         : c.lane;
       [c.x, c.y] = this.scene.legXY(c.approach, c.d, s);
       if (c.turn) {
-        const cfg = (c.turn === TurnDirection.Left ? LEFT_TURNS : RIGHT_TURNS)[c.approach];
+        const cfg = (c.turn === TurnDirection.Left ? LEFT_TURNS : RIGHT_TURNS)[
+          c.approach
+        ];
         if (c.d <= cfg.dA) {
           c.phase = "arc";
           c.theta = cfg.t0;
         }
       }
     } else if (c.phase === "arc") {
-      const cfg = (c.turn === TurnDirection.Left ? LEFT_TURNS : RIGHT_TURNS)[c.approach];
+      const cfg = (c.turn === TurnDirection.Left ? LEFT_TURNS : RIGHT_TURNS)[
+        c.approach
+      ];
       c.theta += cfg.dir * (c.currentSpeed / cfg.r) * dt;
       const done = cfg.dir > 0 ? c.theta >= cfg.t1 : c.theta <= cfg.t1;
       if (done) {
@@ -338,7 +450,8 @@ export class Cars implements Component {
         if (!queue) continue;
         for (let i = 0; i < queue.length; i++) {
           const c = queue[i];
-          const slow = this.blockedBySignal(c) || this.blockedByCar(c, queue[i - 1]);
+          const slow =
+            this.blockedBySignal(c) || this.blockedByCar(c, queue[i - 1]);
           const a = c.desiredSpeed; // accel/decel magnitude
           c.currentSpeed = slow
             ? Math.max(0, c.currentSpeed - a * dt)
