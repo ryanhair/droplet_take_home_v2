@@ -1,0 +1,2436 @@
+╭─── Claude Code v2.1.178 ─────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│                 Welcome back Ryan!                 │ started                 │
+│                                                    │ ✔ Run /init to create … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ What's new              │
+│                        ▘▘ ▝▝                       │ Added `Tool(param:valu… │
+│   Opus 4.8 · Claude Max · ryandhair@gmail.com's    │ Skills in nested `.cla… │
+│   Organization                                     │ Nested `.claude/` dire… │
+│          ~/Projects/droplet_take_home_v2           │ /release-notes for more │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+❯ /clear                                                                        
+
+❯ build per PLAN.md                                                             
+
+⏺ I'll start by reading the authoritative build spec and supporting docs.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ I have the full build spec. Let me read the reference implementation files and
+  supporting docs.
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Now the cars file and the HTML shell:
+
+  Read 3 files (ctrl+o to expand)
+
+⏺ Let me check the ADR and current directory structure.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ I have everything I need to build per PLAN.md. The plan is detailed and the
+  reference code is clear. Let me set up tracking and build in order.
+
+⏺ I'll proceed directly with the build — it's a well-specified sequential port.
+  Starting with types.ts.
+
+⏺ Write(types.ts)
+  ⎿  Wrote 89 lines to types.ts
+       1 // -------------------------------------------------------------
+       2 // types.ts — enums + interfaces shared across the simulation. I
+         mports nothing.
+         --------------
+       4 
+         e leg the
+       6 // traffic faces (the `south` approach is southbound-facing traf
+       7 export enum Approach {
+       8   North = "north",
+      10   East = "east",
+     … +102 lines (ctrl+o to expand)
+
+⏺ Now scene.ts — the pure geometry + camera service. I'll keep the signal-mast
+  heights here since the camera-fit needs them (single source of truth, keeps
+  the DAG acyclic).
+
+⏺ Write(scene.ts)
+  ⎿  Wrote 127 lines to scene.ts
+      1 // --------------------------------------------------------------
+      2 // scene.ts — the foundational Scene service: world geometry + ca
+        mera/projection.
+         only through
+        where needed.
+      5 //
+         = up. The
+      7 // intersection is centered at the origin.
+        -------------
+         from "./types";
+     … +150 lines (ctrl+o to expand)
+
+⏺ Now roads.ts — ports the ground/markings/arrows rendering and their data
+  tables.
+
+⏺ Write(roads.ts)
+  ⎿  Wrote 251 lines to roads.ts
+      1 // --------------------------------------------------------------
+      2 // roads.ts — the Roads component: grass, the intersection box, p
+        er-leg pavement,
+      3 // lane markings, and lane arrows. All geometry is authored once 
+      4 // (d, s) coords and rotated for every leg. Static: update() is a
+         no-op.
+        -------------
+      6 import { Approach, type Component, type Scene } from "./types";
+      7 import { LEGS, HALF, FAR, TAPER, RAMP_N, RAMP_F } from "./scene";
+      9 const APPROACHES = Object.values(Approach);
+     … +276 lines (ctrl+o to expand)
+
+⏺ Now signals.ts — the Signals component with state, blink clock, and mast-arm
+  rendering.
+
+⏺ Write(signals.ts)
+  ⎿  Wrote 281 lines to signals.ts
+       1 // -------------------------------------------------------------
+       2 // signals.ts — the Signals component: per-approach mast-arm tra
+       3 // Owns one state per movement per approach, advances a blink cl
+         ock, and renders
+         shorten; only the
+         icator dot on top
+       7 //
+       8 // Mechanism only (ADR-0001): exposes set() and a read-only stat
+       9 // it never reads Cars.
+         --------------
+     … +313 lines (ctrl+o to expand)
+
+⏺ Now cars.ts — agent builds the type, pool, color table, render, and class
+  skeleton; update/demand are stubbed for the user.
+
+⏺ Write(cars.ts)
+  ⎿  Wrote 156 lines to cars.ts
+       1 // -------------------------------------------------------------
+       2 // cars.ts — the Cars component: a single fleet that owns the wh
+       3 // Cars spawn at the far end of an approach, travel a through la
+         ne, and may turn
+       5 //
+         ool, the color
+          The USER owns
+       8 // the movement logic in update() and the demand() sensor — both
+       9 // -------------------------------------------------------------
+      10 import {
+     … +175 lines (ctrl+o to expand)
+
+⏺ Now the composition root intersection.ts — Simulation, two-pass loop,
+  bootstrap, facade, and the dynamic controller import.
+⏺ Write(intersection.ts)
+  ⎿  Wrote 105 lines to intersection.ts
+       1 // -------------------------------------------------------------
+       2 // intersection.ts — composition root + bootstrap + public facad
+         e.
+       4 // Owns the ordered set of components and the game loop, and exp
+       5 // API as window.intersection. The render order is Roads → Cars 
+         → Signals
+          draw last).
+       7 // -------------------------------------------------------------
+       8 import {
+      10   Movement,
+     … +110 lines (ctrl+o to expand)
+
+⏺ Now the controller stub, then the config files and HTML.
+
+⏺ Write(traffic_controller.ts)
+  ⎿  Wrote 21 lines to traffic_controller.ts
+       1 // -------------------------------------------------------------
+       2 // traffic_controller.ts — the external Controller (ADR-0001).
+       3 //
+         ignal-timing
+         rive the lights
+       6 // via window.intersection.setSignal(...). The real timing logic
+       7 // -------------------------------------------------------------
+         --------------
+         ./types";
+      10 const api = window.intersection;
+     … +21 lines (ctrl+o to expand)
+
+⏺ Let me clean up the controller stub — drop the awkward void by only importing
+  what the live example uses.
+
+⏺ Write(traffic_controller.ts)
+  ⎿  Added 4 lines, removed 5 lines
+       5  // policy: read demand via window.intersection.demand(...) and 
+          drive the lights
+       6  // via window.intersection.setSignal(...). The real timing logi
+          c is yours.
+       7  // ------------------------------------------------------------
+          ---------------
+       8 -import { Approach, Movement, SignalState, TurnDirection } from 
+         -"./types";                                                     
+       8 +import { Approach, Movement, SignalState } from "./types";     
+       9  
+      10  const api = window.intersection;
+      11  
+      12  // TODO(you): signal-timing policy — timer-driven changes, oppo
+          sing left-turn
+      13 -// phasing, vehicle sensors (api.demand), and a pedestrian walk
+         - phase.                                                        
+      13 +// phasing, vehicle sensors (api.demand(approach, movement)), a
+         +nd a pedestrian                                                
+      14 +// walk phase. Per-approach turn probabilities are also tunable
+         + here, e.g.                                                    
+      15 +//   api.setTurnChance(Approach.North, TurnDirection.Left, 0.25
+         +);                                                             
+      16  //
+      17  // Example call (the public API is fully in place by the time t
+          his runs):
+      18  api.setSignal(Approach.North, Movement.Through, SignalState.Gre
+          en);
+      19  
+      18 -// (TurnDirection is exported for setting per-approach turn pro
+         -babilities, e.g.                                               
+      19 -// api.setTurnChance(Approach.North, TurnDirection.Left, 0.25);
+         - )                                                             
+      20  export {};
+      21 -void TurnDirection;                                            
+
+⏺ Now the config files and HTML update:
+
+⏺ Write(package.json)
+  ⎿  Wrote 9 lines to package.json
+      1 {
+      2   "name": "traffic-intersection",
+      3   "version": "1.0.0",
+      4   "private": true,
+      5   "type": "module",
+      6   "scripts": {
+      7     "start": "bun intersection.html"
+      8   }
+      9 }
+
+⏺ Write(tsconfig.json)
+  ⎿  Wrote 14 lines to tsconfig.json
+       1 {
+       2   "compilerOptions": {
+       3     "strict": true,
+       4     "moduleResolution": "bundler",
+       5     "module": "ESNext",
+       6     "target": "ESNext",
+       7     "lib": ["ESNext", "DOM", "DOM.Iterable"],
+       8     "types": [],
+       9     "noEmit": true,
+      10     "verbatimModuleSyntax": true,
+     … +4 lines (ctrl+o to expand)
+
+⏺ Update(intersection.html)
+  ⎿  Added 1 line, removed 3 lines
+      44      <div id="app">
+      45        <div id="stage"><canvas id="c"></canvas></div>
+      46      </div>
+      47 -    <script src="./intersection.js"></script>                  
+      48 -    <script src="./cars.js"></script>                          
+      49 -    <script src="./traffic_controller.js"></script>            
+      47 +    <script type="module" src="./intersection.ts"></script>    
+      48    </body>
+      49  </html>
+
+⏺ Now verify: typecheck, then run the Bun server and screenshot.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Typecheck is clean. Now let me start the Bun server and verify visually.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ The TS graph transpiles and bundles cleanly. Now let me verify visually with
+  the browse skill.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ browse is a skill, not a shell command. Let me invoke it properly.
+
+⏺ Skill(browse)
+  ⎿  Successfully loaded skill · 3 tools allowed
+
+⏺ Let me locate the browse binary and capture the sim.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ No console errors. Let me capture a screenshot sequence to confirm the scene
+  renders.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The render matches the reference exactly: pinwheel geometry, mast-arm signals
+  with always-on indicator dots, camera-facing lamps lit (south signal
+  green-through / red-left-arrow per the N/S-green default), and the stub cars
+  are visible in the approach lanes. Let me confirm the enum API mutates state
+  end-to-end.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All three API methods work through the enum-typed facade (no throws; demand
+  returns the stub false). Let me confirm the setSignal visually changed the
+  east signal's indicator dots from red to green.
+  Read 2 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ The east signal's through-indicator dots are now green (left dot still red, as
+  expected since I only set the through movement) — setSignal mutates state
+  end-to-end. Everything verifies:
+
+  - tsc --noEmit clean
+  - Bun transpiles + serves the TS module graph, no console errors
+  - Roads + Signals (indicator dots) + stub cars render, matching the reference
+  - The enum-typed window.intersection facade works
+  (setSignal/setTurnChance/demand)
+
+  Now PLAN step 7: delete the old JS files and rewrite CLAUDE.md for the new
+  architecture.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Good — the .js files are gone (the error is just the glob finding no .js). Now
+  let me rewrite CLAUDE.md for the TS architecture.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(CLAUDE.md)
+  ⎿  Error writing file
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Write(CLAUDE.md)
+  ⎿  Added 142 lines, removed 133 lines
+        3  Context for working in this repo. This is a take-home challeng
+           e: model a
+        4  four-way traffic intersection (see `INTERSECTION.md` for the o
+           riginal prompt,
+        5  `README.md` for the challenge framing). The implementation is 
+           a `<canvas>`
+        6 -simulation rendered in a slightly-oblique top-down 3D view.   
+        6 +simulation rendered in a slightly-oblique top-down 3D view, wr
+          +itten in                                                      
+        7 +TypeScript and run via Bun with **no build step**.            
+        8  
+        8 -> **ACTIVE WORK — read `PLAN.md` first.** We are mid-migration
+          - from plain JS                                                
+        9 -> (`intersection.js`, `cars.js`, `traffic_controller.js`) to a
+          - TypeScript,                                                  
+       10 -> component-based architecture run via Bun. `PLAN.md` is the a
+          -uthoritative build                                            
+       11 -> spec; `CONTEXT.md` is the glossary; `docs/adr/` holds the de
+          -cisions. The                                                  
+       12 -> sections below describe the **current (pre-migration) JS cod
+          -e**, which is the                                             
+       13 -> reference implementation for the geometry/rendering being po
+          -rted. Once the                                                
+       14 -> migration lands, this file gets rewritten to describe the TS
+          - architecture.                                                
+        9 +> The migration from the original plain-JS files to this compo
+          +nent-based                                                    
+       10 +> TypeScript architecture is **done**. `CONTEXT.md` is the glo
+          +ssary;                                                        
+       11 +> `docs/adr/` holds the decisions; `PLAN.md` is the (now-compl
+          +eted) migration                                               
+       12 +> spec, kept for reference.                                   
+       13  
+       14  > **Ownership:** the user personally owns (and writes) two thi
+           ngs — the
+       17 -> `traffic_controller` signal-timing policy, and **car movemen
+          -t** (`Cars.update`                                            
+       18 -> + `Cars.demand`). Agents may *stub* both (an interface + a `
+          -// TODO(you)`                                                 
+       19 -> marker) but must not implement their logic. Everything else 
+          -is fair game. (An                                             
+       20 -> earlier hard rule blocking `traffic_controller.js` has been 
+          -lifted.)                                                      
+       15 +> `traffic_controller` signal-timing policy, and **car movemen
+          +t**                                                           
+       16 +> (`Cars.update` + `Cars.demand`). Both are currently **stubs*
+          +* with                                                        
+       17 +> `// TODO(you)` markers. Agents may refine the stubs' interfa
+          +ce but must not                                               
+       18 +> implement their logic. Everything else is fair game.        
+       19  
+       22 -## Files                                                      
+       20 +## Running / viewing                                          
+       21  
+       24 -- `intersection.html` — shell page. Loads, in order, `intersec
+          -tion.js`,                                                     
+       25 -  `cars.js`, then `traffic_controller.js`. No inline logic.   
+       26 -- `intersection.js` — the world: geometry, camera/projection, 
+          -road + signal                                                 
+       27 -  rendering, the game loop, and the public API (`window.inters
+          -ection`).                                                     
+       28 -- `cars.js` — the vehicle simulation (pool, spawning, lane cha
+          -nges, turns,                                                  
+       29 -  rendering). Loaded **after** `intersection.js` because it us
+          -es its globals                                                
+       30 -  (`FAR`, `project`, `ctx`); the render loop calls `updateCars
+          -`/`drawCars` and                                              
+       31 -  the API mutates `leftTurnChance`/`rightTurnChance`. These fi
+          -les share global                                              
+       32 -  scope (plain `<script>`s, no modules), so load order matters
+          -.                                                             
+       33 -- `traffic_controller.js` — the external signal controller. Th
+          -e user owns its                                               
+       34 -  **policy logic** (see the Ownership note above); agents may 
+          -stub the interface                                            
+       35 -  but not implement it. Drives the sim only through `window.in
+          -tersection`.                                                  
+       36 -- `.gstack/` — local tooling state, git-ignored.              
+       22 +```                                                           
+       23 +bun intersection.html       # or: bun start                   
+       24 +```                                                           
+       25  
+       38 -## Running / viewing                                          
+       26 +Bun's HTML entrypoint serves the page and transpiles the TS mo
+          +dule graph on the                                             
+       27 +fly (no bundler, no `tsc` emit, no dependencies). The animatio
+          +n runs on                                                     
+       28 +`requestAnimationFrame`. `tsc --noEmit` (via `bunx tsc --noEmi
+          +t`) type-checks                                               
+       29 +the project for the editor/CI; Bun runs regardless.           
+       30  
+       40 -Open `intersection.html` directly in a browser (`file://` work
+          -s, no build step,                                             
+       41 -no server, no dependencies). The animation runs on `requestAni
+          -mationFrame`.                                                 
+       31 +For agent verification, the `browse` gstack skill can screensh
+          +ot it: start the                                              
+       32 +server, then `browse goto http://localhost:3000/`, wait a seco
+          +nd, and                                                       
+       33 +`browse screenshot <out> --selector "#stage"`. Cars move once 
+          +movement lands, so                                            
+       34 +capture a short sequence to confirm motion. The `--clip x,y,w,
+          +h` form is handy                                              
+       35 +for zooming into one approach/corner or a signal's indicator d
+          +ots.                                                          
+       36  
+       43 -For agent verification, the `browse` gstack skill can screensh
+          -ot it:                                                        
+       44 -`browse goto file://<abs>/intersection.html`, wait a second, t
+          -hen                                                           
+       45 -`browse screenshot <out> --selector "#stage"`. Cars move, so c
+          -apture a short                                                
+       46 -sequence (e.g. 4 frames ~0.4s apart) to confirm motion. The `-
+          --clip x,y,w,h`                                                
+       47 -form is handy for zooming into one approach/corner.           
+       37 +## Architecture                                               
+       38  
+       49 -## Coordinate systems (important)                             
+       39 +A **Simulation** owns an ordered set of **Component**s and the
+          + game loop, and                                               
+       40 +exposes the public API. Every component signs a common contrac
+          +t —                                                           
+       41 +`update(dt)` then `render(ctx)` — and the Simulation drives th
+          +em in two passes                                              
+       42 +each frame: **update all, then render all**. Component order =
+          + draw/layer order:                                            
+       43 +**Roads → Cars → Signals** (signals are overhead, so they draw
+          + last, over the                                               
+       44 +cars).                                                        
+       45  
+       51 -Three frames are in play; keep them straight:                 
+       46 +Components draw against an injected **Scene**: a pure geometry
+          + + camera service                                             
+       47 +(no canvas, no DOM) so components are mockable. The drawing su
+          +rface (`ctx`) is                                              
+       48 +**not** part of the Scene — it flows only through `render(ctx)
+          +`.                                                            
+       49  
+       53 -1. **World** — `+x` = east, `+y` = north, `z` = up; ground is 
+          -`z=0`. The                                                    
+       54 -   intersection is centered at the origin. Units are arbitrary
+          - "world units"                                                
+       55 -   (a lane is `LANE = 38` wide).                              
+       56 -2. **Leg-local `(d, s)`** — road geometry and signals are auth
+          -ored ONCE per                                                 
+       57 -   approach leg and drawn for all four via a rotation. `d` = d
+          -istance from                                                  
+       58 -   center along the leg (outward), `s` = lateral offset (`s≈0`
+          - is the median,                                               
+       59 -   `+s` = the approach/right-hand side). `legXY(leg, d, s)` → 
+          -world `[x, y]`.                                               
+       60 -   The four legs are `LEGS = {south, north, east, west}` with 
+          -`out`/`side` axes.                                            
+       61 -3. **Screen** — `project(x, y, z)` is a pinhole camera tilted 
+          -`TILT = 32°` off                                              
+       62 -   straight-down (mostly looking down). `computeFit()` auto-sc
+          -ales/centers the                                              
+       63 -   scene each resize. `pxAt(depth)` converts world widths → sc
+          -reen pixels.                                                  
+       50 +**Mechanism / policy split** (ADR-0001): the Simulation provid
+          +es mechanism; the                                             
+       51 +external **Controller** (`traffic_controller.ts`) owns signal-
+          +timing policy and                                             
+       52 +drives the sim only through the public API. `Cars` produce **d
+          +emand** (is a car                                             
+       53 +waiting for an approach + movement), surfaced as a public gett
+          +er the Controller                                             
+       54 +reads; `Signals` never reads `Cars`. A future read-only `Signa
+          +lView`                                                        
+       55 +(`Signals.stateOf`) lets `Cars` obey lights — the interface ex
+          +ists, the Cars                                                
+       56 +wiring + braking is deferred. No component cycle, no shared mu
+          +table state.                                                  
+       57  
+       65 -Naming: an **approach** is named for the leg the traffic faces
+          -, matching the                                                
+       66 -signal API. `south` approach = the south leg = **northbound** 
+          -traffic. This is                                              
+       67 -the same convention used by `setSignal` and the turn-chance se
+          -tters.                                                        
+       58 +## Module DAG (acyclic)                                       
+       59  
+       69 -## Road geometry (the asymmetric "pinwheel")                  
+       60 +```                                                           
+       61 +types.ts        Enums (Approach, SignalState, Movement, TurnDi
+          +rection) +                                                    
+       62 +                interfaces (Component, Scene, SignalView, Lane
+          +Sensor,                                                       
+       63 +                IntersectionApi). Imports nothing.            
+       64 +scene.ts        class Scene implements the Scene interface + s
+          +hared geometry                                                
+       65 +                constants (LANE, HALF, FAR, TAPER, RAMP_*, lan
+          +e offsets,                                                    
+       66 +                LEGS axes, signal-mast heights, CAM). Imports 
+          +types.ts.                                                     
+       67 +roads.ts        class Roads    implements Component.  ┐       
+       68 +signals.ts      class Signals  implements Component.  ├ each i
+          +mports scene.ts + types.ts                                    
+       69 +cars.ts         class Cars     implements Component.  ┘       
+       70 +intersection.ts ENTRY: Simulation (composition root + game loo
+          +p + public facade)                                            
+       71 +                + DOM bootstrap. Imports the above; dynamicall
+          +y imports                                                     
+       72 +                traffic_controller last (so the API is in plac
+          +e first).                                                     
+       73 +traffic_controller.ts  external Controller stub; imports the e
+          +nums and uses the                                             
+       74 +                       typed window.intersection.             
+       75 +```                                                           
+       76  
+       71 -Far from the intersection each road is **5 lanes**: 2 through 
+          -each way + a                                                  
+       72 -**shared center turn lane** (solid-yellow outer / dashed-yello
+          -w inner, the                                                  
+       73 -classic two-way-left-turn lane). Near the intersection (past `
+          -TAPER = 336`,                                                 
+       74 -~halfway out) the _approach side only_ gains turn lanes:      
+       77 +`intersection.html` loads **only**                            
+       78 +`<script type="module" src="./intersection.ts">`.             
+       79  
+       76 -- The center lane ends → double-yellow median. A **left-turn l
+          -ane** opens at                                                
+       77 -  the center; the inner through lane connects to it via a yell
+          -ow S-curve                                                    
+       78 -  lead-in. (A car merging in slides over to lateral `0`.)     
+       79 -- The outer edge **tapers outward** to add a **right-turn lane
+          -**.                                                           
+       80 -- The departing side stays plain (2 lanes). So each arm is lop
+          -sided, but the                                                
+       81 -  four approaches are rotationally symmetric — a pinwheel. The
+          - crossing box is                                              
+       82 -  `HALF = 133` half-width.                                    
+       80 +## Enums (the type system is the guard — no runtime validation
+          +)                                                             
+       81  
+       84 -Lane lateral positions (`s`, approach side), per approach:    
+       82 +In `types.ts`, string enums used everywhere including the publ
+          +ic boundary:                                                  
+       83 +`Approach` (north/south/east/west), `SignalState`             
+       84 +(red/yellow/green/flashing-yellow), `Movement` (through/left),
+          + `TurnDirection`                                              
+       85 +(left/right). The Controller imports these. Car **colors** sta
+          +y a data table                                                
+       86 +(hex + weight); **lamp color** is derived from `SignalState`. 
+       87  
+       86 -| lane            | `s` | world x/y on each leg |             
+       87 -| --------------- | --- | --------------------- |             
+       88 -| left-turn       | 0   | the median/centerline |             
+       89 -| inner through   | 38  | ±38                   |             
+       90 -| outer through   | 76  | ±76                   |             
+       91 -| right-turn lane | 114 | ±114                  |             
+       88 +## Public API (`window.intersection`, typed `IntersectionApi`)
+       89  
+       93 -The two **through lanes line up across the intersection** (wor
+          -ld `x=±38/±76`,                                               
+       94 -`y=±38/±76`), which is why straight-through cars are simple wo
+          -rld-space lines.                                              
+       90 +The facade lives on the `Simulation` and delegates to componen
+          +ts:                                                           
+       91  
+       96 -`MARKINGS` is a data table of polylines authored in `(d, s)` a
+          -nd drawn per leg                                              
+       97 -by `legLine`. `PAVE` is the pavement outline (incl. the right-
+          -turn bulge).                                                  
+       92 +```ts                                                         
+       93 +intersection.setSignal(approach, movement, state); // -> Signa
+          +ls.set                                                        
+       94 +intersection.setTurnChance(approach, direction, chance); // ->
+          + Cars.setTurnChance                                           
+       95 +intersection.demand(approach, movement): boolean; // <- Cars.d
+          +emand (Controller reads)                                      
+       96 +```                                                           
+       97  
+       99 -## Signals                                                    
+       98 +All enum-typed; `window.intersection` is declared via `declare
+          + global`. There is                                            
+       99 +no on-page control panel (removed by design).                 
+      100  
+      101 -Real mast-arm signals, authored in leg-local `(d, s, z)`:     
+      101 +## Coordinate systems (important)                             
+      102  
+      103 -- A **post** on the driver's left, an **arched arm** spanning 
+          -the street, and a                                             
+      104 -  **head over each approach lane** (`HEADS` at `s = 0/38/76/11
+          -4`).                                                          
+      105 -- Heads are **true 3-D objects facing their approaching traffi
+          -c**, so off-axis                                              
+      106 -  heads foreshorten to slivers — only the camera-facing approa
+          -ch shows lit                                                  
+      107 -  lamps. Lamp visibility is backface-culled by the `facing` do
+          -t product.                                                    
+      108 -- Because of that, each head also has a **tiny state-indicator
+          - dot on top of                                                
+      109 -  the arm**, drawn unconditionally so every signal's state is 
+          -readable from                                                 
+      110 -  above regardless of facing.                                 
+      111 -- The left lane head shows arrows; through/right heads show ro
+          -und lamps.                                                    
+      112 -- States: `red`, `yellow`, `green`, `flashing-yellow` (the dot
+          - + lamp blink in                                              
+      113 -  sync via `blinkOn`). State lives in `signals[approach] = {th
+          -rough, left}`.                                                
+      103 +Three frames are in play; keep them straight. They live in `sc
+          +ene.ts`.                                                      
+      104  
+      115 -## Vehicles                                                   
+      105 +1. **World** — `+x` = east, `+y` = north, `z` = up; ground is 
+          +`z=0`. The                                                    
+      106 +   intersection is centered at the origin. Units are arbitrary
+          + "world units"                                                
+      107 +   (a lane is `LANE = 38` wide).                              
+      108 +2. **Leg-local `(d, s)`** — road geometry and signals are auth
+          +ored ONCE per                                                 
+      109 +   approach leg and drawn for all four via a rotation. `d` = d
+          +istance from                                                  
+      110 +   center along the leg (outward), `s` = lateral offset (`s≈0`
+          + = median,                                                    
+      111 +   `+s` = the approach/right-hand side). `scene.legXY(approach
+          +, d, s)` →                                                    
+      112 +   world `[x, y]`; `LEGS` holds the per-leg `out`/`side` axes.
+      113 +3. **Screen** — `scene.project(x, y, z)` is a pinhole camera t
+          +ilted `TILT = 32°`                                            
+      114 +   off straight-down. `setViewport(w, h)` recomputes the fit e
+          +ach resize.                                                   
+      115 +   `scene.pxAt(depth)` converts world widths → screen pixels. 
+      116  
+      117 -A pooled, reusable car system updated by the game loop (delta-
+          -time based):                                                  
+      117 +Naming: an **approach** is named for the leg the traffic faces
+          +. `south` approach                                            
+      118 += the south leg = **northbound** traffic. Same convention as t
+          +he API.                                                       
+      119  
+      119 -- **Pool** (`carPool` / `acquireCar`): reuses retired (inactiv
+          -e) cars and only                                              
+      120 -  allocates when all are busy. Cars retire when they pass the 
+          -far edge.                                                     
+      121 -- **Colors** weighted by occurrence (`pickColor`): white 35, s
+          -ilver 15,                                                     
+      122 -  black 15, red/green/blue 10 each, yellow 5. Cars are small r
+          -ectangles                                                     
+      123 -  (`CAR_LEN×CAR_WID`), lifted to `CAR_Z`, drawn oriented along
+          - real motion                                                  
+      124 -  (heading derived from frame-to-frame delta, so they angle th
+          -rough merges/turns).                                          
+      125 -- **Spawning**: 8 `STREAMS` (4 approaches × 2 through lanes) s
+          -pawn at the far                                               
+      126 -  end on randomized intervals at `CAR_SPEED` (140 u/s).       
+      127 -- **Turns** (3-phase path: approach/merge → arc → exit):      
+      128 -  - Inner-lane cars may **turn left** (prob `leftTurnChance[ap
+          -proach]`): merge                                              
+      129 -    to lateral `0`, then a wide CCW 90° arc (`R=100`) onto the
+          - inner lane of the                                            
+      130 -    cross street.                                             
+      131 -  - Outer-lane cars may **turn right** (prob `rightTurnChance[
+          -approach]`): merge                                            
+      132 -    to the right-turn lane (`±114`), then a tight CW 90° arc (
+          -`R=40`) onto the                                              
+      133 -    outer lane of the cross street.                           
+      134 -  - One quarter-circle config per approach per direction in `L
+          -EFT_TURNS` /                                                  
+      135 -    `RIGHT_TURNS` (rotations of the same arc). `laneChangeLat(
+          -d, from, to)`                                                 
+      136 -    smoothsteps the merge; the arc phase reads center/radius/s
+          -igned-angular-                                                
+      137 -    speed/start-distance from the config (sign-aware so CW and
+          - CCW both work).                                              
+      120 +## Components                                                 
+      121  
+      139 -## Public API (`window.intersection`)                         
+      122 +### Roads (`roads.ts`)                                        
+      123 +Static (`update` is a no-op). Owns the `MARKINGS` / `PAVE` / `
+          +ARROWS` / `LEADIN`                                            
+      124 +data tables, all authored in leg-local `(d, s)` and rotated pe
+          +r leg. `render`                                               
+      125 +draws grass + intersection box + per-leg tapered pavement + la
+          +ne markings +                                                 
+      126 +lane arrows. The asymmetric "pinwheel": far out each road is 5
+          + lanes (2 through                                             
+      127 +each way + a shared center turn lane); past `TAPER` the approa
+          +ch side gains a                                               
+      128 +left-turn lane (center lane → double-yellow median, S-curve le
+          +ad-in) and a                                                  
+      129 +right-turn lane (outer edge tapers outward). The two through l
+          +anes line up                                                  
+      130 +across the intersection (`±38`/`±76`).                        
+      131  
+      141 -The sim exposes only what an external controller needs; it doe
+          -s NOT include an                                              
+      142 -on-page control panel (removed by design).                    
+      132 +Lane lateral positions (`s`, approach side): left-turn `0`, in
+          +ner through `38`,                                             
+      133 +outer through `76`, right-turn `114`.                         
+      134  
+      144 -```js                                                         
+      145 -intersection.setSignal(approach, group, state); // group: 'thr
+          -ough' | 'left'                                                
+      146 -intersection.setLeftTurnChance(approach, chance); // [0, 1], d
+          -efault 0.20                                                   
+      147 -intersection.setRightTurnChance(approach, chance); // [0, 1], 
+          -default 0.20                                                  
+      148 -```                                                           
+      135 +### Signals (`signals.ts`)                                    
+      136 +Owns per-approach state `{ through, left }` (default: N/S thro
+          +ugh green, E/W                                                
+      137 +through red, all left red). `update(dt)` advances a blink phas
+          +e                                                             
+      138 +(`blinkOn = (phase % 1) < 0.5`). Real mast-arm signals authore
+          +d in leg-local                                                
+      139 +`(d, s, z)`: a post on the driver's left, an arched arm spanni
+          +ng the street, and                                            
+      140 +a head over each approach lane. Heads are **true 3-D objects f
+          +acing their                                                   
+      141 +approaching traffic**, so off-axis heads foreshorten and only 
+          +the camera-facing                                             
+      142 +approach shows lit lamps (backface-culled by a `facing` dot pr
+          +oduct). Each head                                             
+      143 +also has a **tiny always-on indicator dot on top of the arm** 
+          +so every signal's                                             
+      144 +state is readable from above regardless of facing. The left he
+          +ad shows arrows;                                              
+      145 +through/right heads show round lamps. `render` depth-sorts far
+          +→near. Exposes                                                
+      146 +`set(approach, movement, state)` and `stateOf(...)` (the read-
+          +only `SignalView`).                                           
+      147  
+      150 -`approach` ∈ `north | south | east | west`;                   
+      151 -`state` ∈ `red | yellow | green | flashing-yellow`. All valida
+          -te input and                                                  
+      152 -throw on bad values (`assertApproach` / `assertState` / `asser
+          -tChance`).                                                    
+      148 +### Cars (`cars.ts`)                                          
+      149 +A single fleet component owning a reusable **pool** (`acquire`
+          +/`release`; only                                              
+      150 +allocates when all are busy). **AGENT-owned:** the `Car` type,
+          + the pool, the                                                
+      151 +weighted color table + picker, turn-chance storage + `setTurnC
+          +hance`, and                                                   
+      152 +`render` (projects a rectangle oriented by `heading`, filled w
+          +ith the car color,                                            
+      153 +lifted to `CAR_Z`). **USER-owned (currently stubbed):**       
+      154 +- `update(dt)` — spawning, advancing, lane changes, turns, ret
+          +iring, obeying                                                
+      155 +  signals. The stub seeds a few stationary cars (one per appro
+          +ach, inner through                                            
+      156 +  lane) so `render` is exercised. Marked `// TODO(you): moveme
+          +nt`.                                                          
+      157 +- `demand(approach, movement)` — stub returns `false`. Marked 
+          +`// TODO(you)`.                                               
+      158  
+      159 +**Car render contract** (the seam): `render` depends on exactl
+          +y `active`, `x`,                                              
+      160 +`y`, `heading` (unit vector), `color`. `update` must populate 
+          +them; the user may                                            
+      161 +add movement fields freely. `z` is a render constant (`CAR_Z`)
+          +, not per-car.                                                
+      162 +                                                              
+      163  ## Not done yet / next steps
+      164  
+      156 -The sim is the "world"; the controller is separate. Currently:
+      165 +- **Car movement** — `Cars.update` is a stub (stationary seed 
+          +cars). The user                                               
+      166 +  writes spawning / through-lane travel / left+right turns / r
+          +etirement.                                                    
+      167 +- **Signal obedience + collisions** — cars don't yet read `Sig
+          +nalView` or brake;                                            
+      168 +  the `stateOf` interface exists, the Cars wiring is deferred.
+      169 +- **`traffic_controller.ts`** — a stub. The spec's signal beha
+          +vior (timer-driven                                            
+      170 +  changes, opposing left-turn phasing, vehicle sensors via `de
+          +mand`, a                                                      
+      171 +  pedestrian walk phase) is the user's to write; it drives the
+          + sim via the                                                  
+      172 +  public API.                                                 
+      173  
+      158 -- **No collisions and no signal obedience** — cars drive throu
+          -gh on red and                                                 
+      159 -  overlap freely. (Stopping at lights / following distance is 
+          -the likely next                                               
+      160 -  step, and the reason the indicator dots exist.)             
+      161 -- `traffic_controller.js` is empty — the spec's signal behavio
+          -r (timer-driven                                               
+      162 -  changes, opposing left-turn phasing, vehicle sensors, a pede
+          -strian walk                                                   
+      163 -  phase) is the user's to write (policy ownership; agents stub
+          - only). It drives                                             
+      164 -  the sim via the public API.                                 
+      165 -                                                              
+      174  ## Conventions
+      175  
+      176  - Code is Prettier-formatted (2-space, the user runs it). Matc
+           h surrounding
+      177    style; keep the data-table + small-helper structure.
+      178  - Geometry is authored once in leg-local coords and rotated fo
+           r all four legs —
+      171 -  prefer adding to the `(d, s)` tables over hand-rolling per-d
+          -irection world math.                                          
+      179 +  prefer adding to the `(d, s)` tables over hand-rolling per-d
+          +irection world                                                
+      180 +  math.                                                       
+      181 +- TypeScript is `strict` (`tsconfig.json`); the type system re
+          +places runtime                                                
+      182 +  validation at the public boundary. `verbatimModuleSyntax` is
+          + on, so use                                                   
+      183 +  `import type` for type-only imports.                        
+      184  - Commits: imperative subject, short body explaining the why; 
+           trailer
+      185    `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthr
+           opic.com>`.
+      186    Work happens on `main` (solo repo). Don't commit `.gstack/`.
+      175 -- When a change is visual, verify with a `browse` screenshot b
+          -efore claiming done.                                          
+      176 -                                                              
+      177 -```                                                           
+      178 -                                                              
+      179 -```                                                           
+      187 +- When a change is visual, verify with a `browse` screenshot b
+          +efore claiming                                                
+      188 +  done.                                                       
+
+⏺ Let me do a final typecheck to confirm nothing references the deleted files.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Build complete. The migration per PLAN.md is done and verified.
+
+  What shipped
+
+  7 TypeScript modules in an acyclic DAG, no build step (Bun transpiles on the
+  fly):
+
+  - types.ts — string enums (Approach, SignalState, Movement, TurnDirection) +
+  interfaces (Component, Scene, SignalView, LaneSensor, IntersectionApi). The
+  type system is the guard; the old assert* runtime validators are gone.
+  - scene.ts — class Scene (pure geometry + pinhole camera:
+  project/pxAt/legXY/setViewport) plus shared constants and LEGS axes.
+  - roads.ts / signals.ts / cars.ts — each implements Component, constructed
+  with the injected Scene. Geometry/rendering ported faithfully from the
+  reference JS.
+  - intersection.ts — the Simulation composition root: two-pass loop (update all
+  → render all, order Roads → Cars → Signals), the window.intersection facade
+  delegating to components, DOM bootstrap, and a dynamic
+  import("./traffic_controller") last.
+  - traffic_controller.ts — stub with // TODO(you): signal-timing policy.
+
+  Ownership respected: Cars.update is stubbed to seed a few stationary cars (so
+  render is exercised) and Cars.demand returns false, both with // TODO(you)
+  markers. The signal-timing policy is left to you.
+
+  Mechanical setup: package.json (bun start), tsconfig.json (strict,
+  verbatimModuleSyntax, noEmit), and intersection.html reduced to one <script 
+  type="module">.
+
+  Verification (evidence)
+
+  - bunx tsc --noEmit → exit 0, clean.
+  - Bun serves + transpiles the module graph; no console errors.
+  - Screenshot confirms roads + signals (with always-on indicator dots,
+  camera-facing lamps lit per the N/S-green default) + the stub cars all render,
+  matching the reference visuals.
+  - window.intersection works end-to-end: setSignal('east','through','green')
+  flipped the east indicator dots red→green (verified visually), setTurnChance
+  ran without error, demand returned the stub false.
+
+  I also deleted the three old .js files and rewrote CLAUDE.md to describe the
+  new TS architecture (PLAN step 7).
+
+  Two notes:
+  - A dev server I launched is still running in the background at
+  http://localhost:3000/ — kill it with pkill -f "bun intersection.html" when
+  done.
+  - The env reported "not a git repo" but there's a .git/ directory here; I made
+  no commits (per your conventions, I commit only when asked).
+
+✻ Cooked for 10m 28s
+
+※ recap: Migrated the traffic-intersection sim from plain JS to a TypeScript component architecture per PLAN.md; build is complete, typechecks clean, and renders correctly. Next: you write the car movement and signal-timing policy logic in the stubbed files.
+
+❯ Why did we design our types so that the `Movement` enum only has `Through`    
+  and `Left`? What handles right turns?                                         
+
+⏺ Two different concepts are deliberately kept separate, and right turns belong
+  to the other one.
+
+  Movement = a signalized flow (what gets its own light). A Signal holds one
+  state per movement, and there are only two signalized flows per approach: the
+  through movement and the protected left. That mirrors the real intersection: a
+  dedicated left-turn arrow head, and a through head. There is no dedicated
+  right-turn signal — right turns run on the through green (or right-on-red). So
+  Movement is Through | Left because those are the only two things that have
+  independent signal state.
+
+  You can see this in signals.ts: there are four heads (HEADS at s = 
+  0/38/76/114), but only the left head (s=0, arrows) reads sig.left; the
+  inner-through, outer-through, and right-turn-lane heads all read sig.through.
+  The right-turn lane (s=114) has no movement of its own — it's governed by the
+  through state.
+
+  TurnDirection = which way a car maneuvers. That's the enum that knows about
+  right turns: Left | Right, used by setTurnChance(approach, direction, chance)
+  to set per-approach turn probabilities (and, once movement lands, to route a
+  car onto the wide CCW left arc or the tight CW right arc). This is about car
+  paths, not signal phasing.
+
+  So:
+
+  ┌───────────────┬───────────────┬─────────────┬───────────────────────────┐
+  │    Concept    │     Enum      │   Values    │           Owns            │
+  ├───────────────┼───────────────┼─────────────┼───────────────────────────┤
+  │ Signalized    │ Movement      │ Through,    │ one SignalState each per  │
+  │ flow          │               │ Left        │ approach                  │
+  ├───────────────┼───────────────┼─────────────┼───────────────────────────┤
+  │ Car maneuver  │ TurnDirection │ Left, Right │ per-approach turn         │
+  │               │               │             │ probability               │
+  └───────────────┴───────────────┴─────────────┴───────────────────────────┘
+
+  This split comes straight from CONTEXT.md: Movement — "A signalized flow…
+  through or left. A Signal holds one state per movement"; Turn direction —
+  "Which way a Car turns out of its approach: left or right (or straight)."
+
+  The seam to watch: demand(approach, movement) is keyed by Movement, so a
+  Controller can sense "cars waiting to go through" or "cars waiting to turn
+  left" — but not "cars waiting to turn right," by design, since right turns
+  aren't a signalized phase. If you ever wanted protected/signalized right turns
+  (e.g., a right arrow, or a no-turn-on-red phase), that's the moment to add
+  Movement.Right — and it would ripple into Signals state, the HEADS mapping,
+  and demand. Until then, right turns are correctly modeled as a car maneuver,
+  not a movement.
+
+✻ Baked for 30s
+
+❯ Perfect, that makes sense. Right turns are treated as the same phase as       
+  straight, so it doesn't get its own phase.                                    
+
+⏺ Exactly right. The right-turn lane shares the through phase — when the through
+  movement is green, right-turners go; when it's red, they yield (and could
+  turn right-on-red, once obedience logic lands). It only needs its own Movement
+  if you ever want to signalize it separately (a protected right arrow, or a
+  no-turn-on-red phase). Until then, Through | Left covers every distinct signal
+  state the intersection actually has.
+
+✻ Churned for 8s
+
+※ recap: Migrated the intersection sim from plain JS to a component-based TypeScript architecture per PLAN.md; the build is done, typechecks clean, and renders correctly. Next: you write the car-movement and traffic-controller logic, which are stubbed.
+
+❯ I started building a spawn rate into `Cars`, but realized that it might make  
+  more sense to give each direction a spawn rate. Am I overcomplicating it?     
+  This would allow giving the user simulation controls to increase or decrease  
+  traffic from a given direction.                                               
+
+⏺ Not overcomplicating — per-direction is the right call, and it's barely more
+  code than the global version. Three reasons:
+
+  1. It mirrors structure you already have. leftTurnChance and rightTurnChance
+  are already Record<Approach, number>. A per-approach spawn rate is the same
+  shape. A single global rate would actually be the odd one out.
+  2. It's the whole point of the sim. The interesting controller problem is
+  asymmetric demand — heavy northbound, light eastbound, etc. A global rate
+  gives you a uniformly busy cross, which makes any signal policy look equally
+  good. Per-direction demand is what makes a smart controller measurably better
+  than a dumb fixed-timer.
+  3. It's a natural API knob. "Controls to increase/decrease traffic from a
+  given direction" maps cleanly onto setSpawnRate(approach, rate) on the public
+  facade — exactly mirroring setTurnChance(approach, direction, chance). That
+  symmetry is a good sign you're on the modeled grain, not fighting it.
+
+  The shape I'd suggest:
+
+  private spawnRate: Record<Approach, number> = { /* default 1 each */ };
+  private timeToNextSpawn: Record<Approach, number> = { /* per-approach timers 
+  */ };
+
+  So each approach counts down independently. The global single timer would
+  force all four directions to share one clock, which defeats the purpose.
+
+  Two heads-ups on the WIP formula (your owned code, so just flagging, not
+  touching):
+
+  - getSpawnInterval() returns spawnRate * (Math.random() * spawnVariance). With
+  spawnVariance = 0 it's always 0, so timeToNextSpawn <= 0 fires every frame —
+  that's why you'd see a spawn storm. You'll want a base interval in there.
+  - "rate" and "interval" are reciprocals (cars/sec vs sec/car). Decide which
+  one the user-facing knob is — I'd make the public value a rate (higher = more
+  traffic, intuitive) and derive the interval as roughly BASE / rate with
+  jitter. The original used 1.4 + Math.random()*1.8 (a base plus uniform
+  jitter); scaling that base by 1/rate keeps the feel and gives you the knob.
+
+  Ownership note / offer: the storage + setSpawnRate setter + facade wiring is
+  mechanism, same category as setTurnChance, which I already built. The spawn 
+  timing and movement in update() is yours. If you want, I can wire up the
+  per-approach spawnRate Record, the setSpawnRate(approach, rate) method, and
+  plumb it through IntersectionApi + intersection.ts — leaving the actual
+  spawn/advance logic in update() to you. Want me to do that part?
+
+✻ Crunched for 44s
+
+❯ With Cars, I have access to the Scene, can I get the width/height of the      
+  scene in order to spawn cars at the correct boundaries?                       
+
+⏺ Short answer: you can get canvas width/height, but you don't want them here —
+  those are the screen frame, and cars live in the world frame. The boundary
+  you're actually after is already a world constant: FAR.
+
+  Why not W/H: Scene deliberately doesn't expose canvas dimensions (only
+  setViewport feeds them in, and the camera-fit uses them internally). Canvas
+  pixels have no fixed relationship to world position — computeFit rescales
+  every resize. If you spawned off screen size, your cars would move when the
+  window resized. Spawn boundaries belong in world units.
+
+  What you want: FAR (= 540, "how far approaches extend from center"), exported
+  from scene.ts. Combine it with scene.legXY and you get the exact far-end spawn
+  point for any approach + lane, with the per-leg rotation already handled:
+
+  import { FAR, LANE_INNER, LANE_OUTER, LEGS } from "./scene";
+
+  // far end of `approach`, in lane `s`, heading toward the intersection
+  private spawnPoint(approach: Approach, s: number) {
+    const [x, y] = this.scene.legXY(approach, FAR, s);
+    const { out } = LEGS[approach];                  // outward unit axis
+    return { x, y, heading: [-out[0], -out[1]] as [number, number] };
+  }
+
+  legXY(Approach.South, FAR, LANE_INNER) → [38, -540], heading [0, 1] — exactly
+  where the original spawned its northbound inner-lane stream, but with no
+  per-direction if branching. That's the payoff of the leg-local design: one
+  formula covers all four legs.
+
+  Two follow-ons:
+
+  - Lanes: the through-lane offsets are exported too — LANE_INNER (38) and
+  LANE_OUTER (76). You'd spawn a stream per (approach, lane).
+  - Retirement boundary: your update() currently retires at ±300, but the road
+  runs out to FAR = 540, so cars vanish mid-road before reaching the far end.
+  Use FAR there too — e.g. retire when Math.abs(c.x) > FAR + CAR_LEN || 
+  Math.abs(c.y) > FAR + CAR_LEN. Same constant, both ends of the car's life.
+
+  So: keep using legXY + FAR/lane constants from scene.ts, and leave canvas W/H
+  out of the car logic entirely. Want me to add a small spawnPoint-style helper
+  as mechanism, or are you good with the sketch?
+
+✻ Baked for 40s
+
+❯ So, how would I use the scene functions to:                                   
+  1. Give an initial position to each car                                       
+  2. Move a car on a tick?                                                      
+
+⏺ The key thing to internalize: update() works entirely in world coordinates and
+  calls no Scene functions. Scene only converts world → screen, and that bridge
+  already lives in render(). So legXY shows up only at spawn (and as a lookup
+  tool); the actual per-tick motion is plain arithmetic.
+
+  1. Initial position — legXY once
+
+  legXY(approach, d, s) converts leg-local authoring coords (distance-out d,
+  lateral s) into world [x, y]. Spawn = far end of the leg, in a lane:
+
+  import { FAR, LANE_INNER, LEGS } from "./scene";
+
+  const [x, y] = this.scene.legXY(approach, FAR, LANE_INNER);
+  car.x = x;
+  car.y = y;
+  const { out } = LEGS[approach];          // outward unit axis of the leg
+  car.heading = [-out[0], -out[1]];        // point inward, toward the 
+  intersection
+
+  That's the only Scene call in spawning. heading is already a unit vector (the
+  legs' axes are unit), which is exactly what the render contract wants.
+
+  2. Move on a tick — pure world arithmetic, no Scene
+
+  A car travelling straight is just position integration. Velocity = heading × 
+  speed:
+
+  const CAR_SPEED = 140; // world units / second (from the original)
+
+  car.x += car.heading[0] * CAR_SPEED * dt;
+  car.y += car.heading[1] * CAR_SPEED * dt;
+
+  No project, no legXY. You're moving a point through the world; the camera is
+  irrelevant until something draws it. And drawing is already handled — render()
+  is the sole place scene.project(...) is called (you saw it projecting the
+  four car corners). That separation is the whole point of the two-frame design:
+  update mutates world state, render projects it.
+
+  Where legXY comes back (lookups, not motion)
+
+  You don't re-run legXY while a car moves — once it's in world coords, you keep
+  integrating. But legXY is the right tool whenever you need a target world 
+  point expressed in the easy leg-local frame. Examples you'll hit soon:
+
+  - Stop line for an approach+lane: scene.legXY(approach, HALF, s) (HALF = 133,
+  the box edge). Compare the car's distance-to-center against it to decide when
+  to brake.
+  - Turn-lane merge point or lane center: author it as (d, s) and convert.
+
+  So the mental split is:
+  - legXY → "give me the world coords of a known spot on a leg" (spawn point,
+  stop line, lane center).
+  - arithmetic → "advance the car a bit this frame."
+  - project/pxAt → render only, already done for you.
+
+  Turns later are the same story: an arc is center + r·[cos θ, sin θ] with θ
+  advanced per tick — still pure world math, with legXY only used to locate the
+  arc's start/end if you author them leg-locally.
+
+  Want me to sketch the straight-through update() loop (spawn timer → integrate
+  → retire at FAR) as a scaffold you can drop the turn logic into? That stays
+  mechanism-level; the turn/merge/signal-obedience policy would still be yours.
+
+✻ Cogitated for 35s
+
+※ recap: You finished migrating the sim to TypeScript components and are now helping build car movement. Next, decide whether you want me to scaffold the straight-through update() loop (spawn, integrate in world coords, retire at FAR) for you to add turns to.
+❯ I'm working on determining how a car should know if it should stop. It needs  
+  to know about the stoplight in its lane, right? I need to figure out how Cars 
+  should know about Signals.                                                    
+
+⏺ Right — and this is exactly the seam the architecture was built for. ADR-0001
+  anticipated this question and answered it: Cars reads Signals through a 
+  read-only SignalView, never the Signals component directly. The stateOf method
+  already exists; the only deferred piece was wiring it into Cars. Now's the
+  time.
+
+  Why SignalView, not Signals
+
+  SignalView (in types.ts) is a one-method view:
+
+  interface SignalView {
+    stateOf(approach: Approach, movement: Movement): SignalState;
+  }
+
+  Signals already declares implements Component, SignalView, so it satisfies
+  this for free. Cars depends on the interface, which buys you three things the
+  ADR cares about:
+
+  - One-way. Cars can only read state — there's no set on the view, so the
+  dependency can't accidentally become a cycle.
+  - Signals stays ignorant of Cars. Demand flows the other way (Cars → public
+  getter → Controller). No Cars ↔ Signals knot.
+  - Testable. You can hand Cars a fake { stateOf: () => SignalState.Red } in a
+  test without constructing the whole signal renderer.
+
+  The wiring (the deferred bit)
+
+  Inject it in the constructor, and pass the Signals instance in intersection.ts
+  (it widens to SignalView automatically):
+
+  // cars.ts
+  constructor(private scene: Scene, private signals: SignalView) {}
+
+  // intersection.ts
+  const signals = new Signals(scene);
+  const cars = new Cars(scene, signals);   // Signals satisfies SignalView
+
+  That's the whole mechanism. From then on a car asks the view directly.
+
+  Which light does a car read?
+
+  Two coordinates: the car's approach and its movement. So a car needs to know
+  both:
+
+  - approach — set at spawn (which leg it came from). Add approach: Approach to
+  the car.
+  - movement — derived from its turn decision, using the mapping we already
+  established:
+    - going straight → Movement.Through
+    - turning right → Movement.Through (right shares the through phase — no 
+  separate light)
+    - turning left → Movement.Left
+
+  Then the check is just:
+
+  const state = this.signals.stateOf(car.approach, car.movement);
+  const mustStop =
+    state === SignalState.Red ||
+    (state === SignalState.Yellow && /* too far to clear */);
+  // green and flashing-yellow → proceed
+
+  approach and movement are movement fields, so they're yours to add to Car (the
+  render contract said you may add freely).
+
+  Where it stops
+
+  stateOf tells you whether to stop; legXY tells you where. The stop line is at
+  the box edge, HALF out from center:
+
+  import { HALF } from "./scene";
+  const [sx, sy] = this.scene.legXY(car.approach, HALF, laneS);
+
+  Compare the car's distance-to-center against that line and decelerate before
+  it. The deceleration curve / following-distance / "can I clear on yellow"
+  judgment is the movement policy — that part's yours.
+
+  Offer: the injection is pure mechanism (constructor param + the one line in
+  intersection.ts, plus stamping approach on each car at spawn). Want me to wire
+  that up so this.signals.stateOf(...) is available inside update(), and leave
+  the braking decision to you? It's a ~3-line change and it's squarely on my
+  side of the ownership split.
+
+✻ Cogitated for 40s
+
+❯ I thought I committed everything before I started making changes, but it      
+  looks like I didn't. How can we accurately split apart the work I've done     
+  from the work that came before? I'm leaning towards stashing the one file     
+  I've been working on, have you restore it to what you had before I started    
+  editing, then applying the stash, but if you have a better idea, I'd love to  
+  hear it. I also made that one-line change in intersection.ts to pass          
+  `signals` to `new Cars`                                                       
+
+⏺ Before touching anything, let me look at the actual git state — your stash
+  idea can lose the separation if we don't sequence it right, and the right
+  sequence depends on what's committed. Let me check.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now I have the full picture. Here's the reality:
+
+  - HEAD (cf3fc39) is the PLAN commit — before any migration code. My entire
+  migration (all the .ts files, the deletions, the CLAUDE/html edits) was never 
+  committed. I told you I made no commits, and you didn't either, so it all sits
+  as one uncommitted blob on top of the plan.
+  - Your work is isolated to two files: cars.ts (substantial) and
+  intersection.ts (the one-line new Cars(scene, signals)). Every other untracked
+  file is 100% the migration with zero edits from you.
+  - The .ts files are untracked, which is exactly why your stash plan is shaky:
+  git stash needs a tracked baseline to diff against, and a single untracked
+  file has none. And even if it worked, you'd have to commit my baseline before 
+  re-applying your stash — otherwise popping it just lands you back where you
+  started with nothing separated.
+
+  The deeper problem: git has no copy of my original cars.ts to restore to. That
+  baseline only exists in this conversation's transcript. So "restore it to
+  what you had before" means I reproduce my original from the transcript — git
+  can't.
+
+  Let me back up your work (non-destructive) and reconstruct my baseline so I
+  can show you the exact split before we commit anything.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(/tmp/cars.orig.ts)
+  ⎿  Wrote 156 lines to ../../../../tmp/cars.orig.ts
+       1 // -------------------------------------------------------------
+       2 // cars.ts — the Cars component: a single fleet that owns the wh
+       3 // Cars spawn at the far end of an approach, travel a through la
+         ne, and may turn
+       5 //
+         ool, the color
+          The USER owns
+       8 // the movement logic in update() and the demand() sensor — both
+       9 // -------------------------------------------------------------
+      10 import {
+     … +175 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The reconstruction is clean — the diff is all coherent, intentional work
+  (per-approach approachData with spawn rate + variance + timers, a speed field
+  on Car, the SignalView injection, APPROACH_TO_HEADING, FAR/HALF imports). No
+  noise, which confirms my baseline matches what I actually built. 166 
+  insertions / 38 deletions, entirely yours.
+
+  Let me check the one loose end — that untracked conversation/ directory — so
+  my proposal covers it.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Everything checks out. conversation/ is just a transcript dump
+  (initial_prototype_and_plan.txt) — not part of either work body. And
+  intersection.ts confirms the single change.
+
+  The plan (corrected version of your stash idea)
+
+  Your instinct was right; it just needs two fixes: (a) the baseline comes from
+  the transcript, not git (git has no copy), and (b) you must commit the 
+  baseline before restoring your version, or the split evaporates. Since your
+  work lives in exactly two files and everything else is pure migration, the
+  mechanism is:
+
+  1. Put the baseline on disk: my original cars.ts (already reconstructed at
+  /tmp/cars.orig.ts) + revert the one line in intersection.ts to new 
+  Cars(scene).
+  2. git add the migration (all .ts, the .js deletions, CLAUDE.md,
+  intersection.html, package.json, tsconfig.json) → Commit 1: the migration —
+  "the work that came before."
+  3. Restore your two files from the backups (/tmp/cars.user.ts,
+  /tmp/intersection.user.ts).
+  4. git add cars.ts intersection.ts → Commit 2: your work.
+
+  After that, git show HEAD is exactly your work, git show HEAD~1 is the
+  migration, and the working tree ends up byte-identical to right now. It's
+  fully reversible (git reset --soft HEAD~2) since it's local solo main. Your
+  backups stay in /tmp as a safety net regardless.
+
+  Two decisions before I run it:
+
+⏺ User answered Claude's questions:
+  ⎿  · Run the two-commit split now (migration baseline, then your work on top)?
+     → Yes, create both commits
+     · How should I handle the untracked 
+     conversation/initial_prototype_and_plan.txt? → Commit it with the migration
+
+⏺ Approved. Executing the split now — baseline first.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(intersection.ts)
+  ⎿  Added 1 line, removed 1 line
+      72  const scene = new Scene();
+      73  const roads = new Roads(scene);
+      74  const signals = new Signals(scene);
+      75 -const cars = new Cars(scene, signals);                         
+      75 +const cars = new Cars(scene);                                  
+      76  
+      77  // render order: Roads → Cars → Signals
+      78  const sim = new Simulation(signals, cars, [roads, cars, signals
+          ]);
+
+⏺ Now stage the migration (including conversation/) and create Commit 1:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Commit 1 done. Now restore your two files and create Commit 2 (your work) — no
+  AI co-author trailer on this one, since the point is to attribute it to you:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both commits exist. Now let me verify the split is exact — the working tree
+  must match your backups, and HEAD must contain only your work.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The split is exact and verified:
+
+  - Working tree is byte-identical to your backups (IDENTICAL) — nothing was
+  lost; the repo is in the same state you left it.
+  - HEAD = your work only: cars.ts (+167/−39) and the one line in
+  intersection.ts. Nothing else.
+  - HEAD~1 = the migration: all the new .ts files, the .js deletions,
+  CLAUDE.md/html/configs, and conversation/.
+
+  Let me give you one honest data point — tsc on the current (WIP) tree, so you
+  know where your in-progress code stands:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Done. Your work is cleanly separated into two commits, and tsc --noEmit on
+  your current WIP tree is clean (exit 0).
+
+  Summary
+
+  ┌────────────┬──────────────────────────────────────┬────────────────────┐
+  │   Commit   │               Contents               │   Author trailer   │
+  ├────────────┼──────────────────────────────────────┼────────────────────┤
+  │ 599a0ab    │ Your work — cars.ts + the one        │ none (attributed   │
+  │ (HEAD)     │ intersection.ts line                 │ to you)            │
+  ├────────────┼──────────────────────────────────────┼────────────────────┤
+  │ c89cc90    │ The migration — all .ts files, .js   │ Co-Authored-By:    │
+  │ (HEAD~1)   │ deletions, docs/configs,             │ Claude             │
+  │            │ conversation/                        │                    │
+  ├────────────┼──────────────────────────────────────┼────────────────────┤
+  │ cf3fc39    │ The PLAN commit (pre-existing)       │ —                  │
+  └────────────┴──────────────────────────────────────┴────────────────────┘
+
+  Why your original stash plan would've slipped: the .ts files were untracked
+  (no git baseline), and stashing then re-applying without committing the
+  baseline in between would've just round-tripped you back to a single mixed
+  blob. The fix was reconstructing my cars.ts baseline from the transcript (git
+  had no copy) and committing it before restoring yours.
+
+  Safety net still in place — your work is preserved in three independent spots
+  if anything looks off:
+  - /tmp/cars.user.ts, /tmp/intersection.user.ts (raw backups)
+  - the commit 599a0ab
+  - the working tree
+
+  To undo the whole thing and go back to one uncommitted blob: git reset --soft 
+  HEAD~2. To inspect just your work anytime: git show HEAD.
+
+  One small note: I marked your commit (WIP) since the spawn/advance loop in
+  update() is still in progress — feel free to git commit --amend the message,
+  since it's the tip and unpushed.
+
+✻ Baked for 5m 55s
+
+※ recap: You're building the TypeScript traffic-sim per PLAN.md, and just split your in-progress car work from the migration into two clean commits. Next: keep writing the spawn/advance loop in Cars.update().
+❯ One thing I'm seeing that's different, the speed of the cars all of the       
+  sudden seems a lot slower. Any idea why that might be? Don't fix it, just see 
+  if there's anything you think would point to what's causing it                
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Yeah, two things jump out, and neither is in code I wrote — both are in the
+  movement logic in cars.ts. Ranked by impact:
+
+  1. The speed value dropped from 140 to 60 (the main cause). acquire() sets
+  speed: 60 (line 126), and nothing changes it afterward. The original JS sim
+  moved cars at CAR_SPEED = 140 world units/sec. So nominal speed alone is ~2.3×
+  slower than what you remember.
+
+  2. move() ignores the real dt and hardcodes 0.016 (line 146–150):
+
+  private move(c: Car): void {
+    const [hx, hy] = c.heading;
+    c.x += hx * c.speed * 0.016; // Assuming 60 FPS
+    c.y += hy * c.speed * 0.016;
+  }
+
+  Combined with #1, effective speed at a true 60 fps is 60 × 0.016 × 60 ≈ 57.6 
+  u/s vs the old 140 — about 2.4× slower overall, which matches "a lot slower."
+
+  But the 0.016 is also a latent bug independent of the number: it decouples
+  motion from wall-clock time. move() doesn't receive dt, and update(_dt)
+  underscores its parameter — so the actual frame delta never reaches the
+  movement math. Consequences:
+
+  - If your display/render loop is running below 60 fps (heavy tab, background
+  throttling, a 60Hz panel under load), each frame still only advances 0.016
+  worth, so over one real second you cover fewer than 60 frames → cars fall
+  behind real time and look slower. On a 120Hz panel they'd instead run ~2× too
+  fast.
+  - It's also internally inconsistent: your spawn timer uses the real _dt
+  (data.timeToNextSpawn -= _dt, line 213) while movement uses the fixed 0.016.
+  So spawning and motion are on two different clocks — if the frame rate isn't
+  exactly 60, they'll drift relative to each other.
+
+  So: the headline slowdown is the speed: 60 default vs the old 140; the
+  0.016-instead-of-dt makes it slightly worse and frame-rate-dependent. The
+  original c.x += c.vx * dt with vx = 140 is the behavior you're comparing
+  against.
+
+✻ Cooked for 50s
+
+※ recap: Goal: migrate the traffic sim to TypeScript components, with you owning car movement. We just split your in-progress work into its own commit and diagnosed why cars look slow. Next: change the car speed default from 60 back toward 140.
+
+❯ Take a look at my `shouldStop` function. I need to make sure that cars that   
+  have already _started_ through the intersection actually continue moving. I   
+  started by saying if you're between 0 and 50, you work toward stopping, with  
+  the idea that if you move _below_ 0, you continue, but I have very strange    
+  lane behavior right now. Cars are stopping way before the intersection        
+  (sometimes), and stopping in the middle sometimes. Any ideas why that might   
+  be? Just suggestions, please                                                  
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Read both. The two symptoms map cleanly onto two separate issues in shouldStop
+  and how it's called. Suggestions only:
+
+  Symptom: "stops in the middle of the intersection" → the Math.abs
+
+  let dist = ... Math.abs(car.y - legXY(approach, HALF, car.lane)[1]) ...
+  return stateOf(...) !== Green && dist < 50 && dist > 0;
+
+  Math.abs throws away exactly the sign your design depends on. You said the
+  plan was "below 0 → keep going," but absolute distance is never negative, so:
+
+  - dist > 0 is essentially always true, and the "below 0 = continue" branch can
+  never fire.
+  - A car that has crossed the stop line and is now driving through the box has
+  its real distance go negative — but abs flips it back to positive. As it
+  travels away on the far side, that absolute distance climbs 0 → 50 again, so
+  it re-enters the 0 < dist < 50 stop band on the exit side and brakes
+  mid-intersection (especially while the light is red for it).
+
+  Suggestion: compute a signed "distance remaining until the stop line" measured
+  along the car's heading — positive when still approaching, negative once it's
+  crossed — and only consider stopping when 0 < d < threshold. Dropping abs is
+  the key; the sign is your "have I committed to the intersection" flag. (A
+  clean way to get the signed value: project the car's offset from the stop-line
+  point onto the travel direction, rather than taking an axis-magnitude.)
+
+  Symptom: "stops way before the intersection (sometimes)" → index counts the 
+  wrong cars
+
+  dist -= index * (CAR_LEN + CAR_GAP);
+
+  index comes from the per-lane group of data.cars.filter(c => c.active). But
+  data.cars holds every car that spawned at this approach and is still active — 
+  including cars that have already driven through the box and are leaving, since
+  they're only removed when they retire at FAR + CAR_LEN. So a car that's
+  genuinely 1st or 2nd in the real queue can be assigned index 3 or 4 because
+  departed-but-not-yet-retired cars still occupy slots ahead of it. Its stop
+  distance then gets -= 3*(CAR_LEN+CAR_GAP) = ~105 units, so it brakes ~100
+  units short of the line. It's intermittent because it depends on how many
+  through-cars happen to still be active that frame.
+
+  Suggestion: the queue index should count only cars still approaching this stop
+  line (signed distance > 0), not all active cars in the lane. Or skip the
+  index-multiplier model entirely and derive following distance from the actual 
+  car directly ahead (gap = leader's position − mine), which also handles uneven
+  spacing.
+
+  Two secondary things that'll bite once the above are fixed
+
+  - Order ≠ position. index assumes array (spawn) order equals front-to-back
+  spatial order. That holds only while every car has equal speed and nothing
+  reorders. Once turns / lane changes / varied speeds land, the "front" car by
+  array index won't be the front car by position. Sorting the lane group by
+  signed distance-to-line (or chaining off the real leader) is more robust.
+  - Brake authority vs. band width. Your decel is currentSpeed - desiredSpeed*dt
+  (≈ full-stop in ~1s). From full speed that can need more than 50 units to
+  actually halt, so a car can overshoot the line before reaching 0 — which then
+  feeds straight back into the abs problem and produces a mid-box stall. Worth
+  checking that the stop band is wide enough for the deceleration, or trigger
+  the slow-down earlier.
+
+  Net: the abs explains the mid-intersection stops, and the all-active-cars
+  index explains the far-too-early stops. Fix those two and the secondary
+  ordering/brake-distance items are the next layer.
+
+✻ Crunched for 1m 41s
+
+❯ /export conversation/next_phase                                               
+  ⎿  Conversation exported to:
+     /Users/ryanhair/Projects/droplet_take_home_v2/conversation/next_phase.txt
+
+❯ Review my changes and create a commit for me based on those changes           
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Let me review the full picture — the three changed files — and check it
+  compiles and there's no dead code before committing.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Reviewed all three files. Summary of what you changed:
+
+  - cars.ts — split speed into desiredSpeed/currentSpeed (smooth accel/decel),
+  added a per-car lane (random inner/outer at spawn), threaded the real dt into
+  move() (fixes the old hardcoded 0.016), and replaced the index-based
+  shouldStop with shouldSlow: signed distance to the stop line (no more
+  Math.abs) plus a car-ahead following gap via cars[i-1]. This directly
+  addresses the two bugs we discussed.
+  - signals.ts — defaults all approaches to red (so the controller owns phasing
+  from startup); the rest is Prettier reformatting.
+  - traffic_controller.ts — a fixed-timer state machine cycling NS green→yellow
+  ↔ EW green→yellow (7s greens, 5s yellows).
+
+  tsc --noEmit is clean (exit 0). One heads-up, not blocking:
+  isBeforeIntersection (cars.ts:158) is defined but never used — dead code right
+  now (compiles only because noUnusedLocals is off). Left it as-is since it's
+  your movement code; flag if you want it removed.
+
+  Creating the commit from the three tracked files (leaving the /export
+  next_phase.txt out, and no AI co-author trailer since this is your work):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Committed as 42dcf27.
+
+  - Three files in (cars.ts, signals.ts, traffic_controller.ts), tsc clean, no
+  AI co-author trailer.
+  - Working tree is otherwise clean; only conversation/next_phase.txt remains
+  untracked — I left it out since it's the /export byproduct, not part of the
+  code changes. Say the word if you want it committed (or I can add
+  conversation/*.txt to .gitignore).
+
+  Two non-blocking notes for whenever you next touch cars.ts:
+  - isBeforeIntersection is still dead code — likely the helper you meant to
+  wire into the "already committed to the intersection" check.
+  - shouldSlow measures the signal stop point at HALF + CAR_LEN*2 but the
+  painted stop line is at HALF, so cars now hold ~2 car-lengths back from the
+  line. Intentional buffer or worth pulling in — your call.
+
+✻ Sautéed for 1m 27s
+
+※ recap: You're migrating the traffic-sim to TypeScript components and building car movement plus signal obedience. Latest work (signal-following, car-following, fixed-timer controller) is committed as 42dcf27. Next: wire the unused isBeforeIntersection helper into the stop check.
+
+❯ Can you re-analyze, and then help me plan out all the work to get `cars.ts`   
+  fully functional? At this point, I'll have you write it. You can leave        
+  `traffic_controller.ts` alone, I'll work on that myself.                      
+
+⏺ Let me re-read the current cars.ts in full so my analysis is grounded in
+  exactly what's there now.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ I've re-analyzed the full file against the original cars.js (the reference,
+  which I still have in full). Here's where things stand and the plan to finish.
+
+  Where cars.ts is now
+
+  Working and worth keeping:
+  - Pool + per-approach approachData (spawn rate/variance/timer/queue).
+  - Spawn into a random inner/outer through lane.
+  - Accel/decel toward desiredSpeed (your model — better than the original's
+  constant speed; I'll preserve and build on it).
+  - Signal stop via signed distance (the Math.abs fix landed) + same-lane
+  car-following.
+
+  Missing for "fully functional" (all present in the original, none ported yet):
+  1. Turns — the entire left/right arc system. This is the big one: 3-phase path
+  (approach/merge → 90° arc → exit), wide CCW left (R=100) onto the cross
+  street's inner lane, tight CW right (R=40) onto the outer lane.
+  2. Lane-change merge — laneChangeLat smoothstep that slides a turning car from
+  its through lane into the left-turn (s=0) or right-turn (s=114) lane before
+  the line.
+  3. Turn-chance is dead — leftTurnChance/rightTurnChance are stored and
+  settable but never consulted. No car ever decides to turn.
+  4. demand() still returns false — your controller can't sense waiting traffic
+  until this is real.
+  5. Heading is frozen per approach (APPROACH_TO_HEADING), so cars can't
+  visually rotate through a turn.
+
+  Bugs/cleanup I'll fold in:
+  - isBeforeIntersection is dead code (defined, never called).
+  - shouldSlow measures to HALF + CAR_LEN*2 (≈60 units early) so cars stop ~2
+  car-lengths short of the painted line — I'll stop at the line with a small
+  buffer.
+  - Object.values(carsInLane) as [Car[]] is a wrong/fragile cast (tuple-of-one);
+  groupBy values are T[] | undefined.
+  - No "commit through the intersection" rule — once turns exist, a car mid-box
+  must not brake for a light it's already entered.
+  - Car doesn't store its own approach (needed for turn math + demand).
+
+  Proposed plan (I'll write it all)
+
+  - Phase 1 — Car model + turn data. Add fields: approach, turn: TurnDirection |
+  null, phase: 'approach'|'arc'|'exit', theta. Port the turn geometry tables
+  (LEFT_TURNS, RIGHT_TURNS, laneChangeLat, radii/offsets) from the original
+  cars.js as world-space Record<Approach, …>.
+  - Phase 2 — Spawn decides intent. Inner-lane car may turn left
+  (leftTurnChance), outer-lane may turn right (rightTurnChance), else straight —
+  wiring up the now-dead chances.
+  - Phase 3 — Movement state machine. Approach (straight + lateral merge into
+  turn lane + signal/following slow), arc (sweep at currentSpeed/R, derive
+  heading from motion delta), exit (straight out), retire past FAR. Keep your
+  accel/decel; once in arc, ignore the light (committed).
+  - Phase 4 — demand(). A car "demands" (approach, movement) if it's active on
+  that approach, stopped near the line, with matching intent — straight + right
+  map to Through, left maps to Left.
+  - Phase 5 — Cleanup + verify. Remove dead code, fix the stop-line/cast issues,
+  tsc --noEmit, and browse a motion sequence to confirm
+  straight/left/right/queueing/red-stops.
+
+  Three decisions drive both my code and the controller you're keeping, so I
+  want your call before writing:
+
+⏺ User answered Claude's questions:
+  ⎿  · How should left-turning cars obey the signals? Your controller currently 
+     drives only the `through` movement, so the `left` signal stays red unless 
+     you add left phases. → Protected (obey left)
+     · On a red through-signal, what should right-turning cars do? (Right turns 
+     share the through phase.) → No right-on-red
+     · Should turning cars yield to other traffic inside the intersection box? →
+     No, keep no-collision model
+
+⏺ Decisions locked in: protected left (left-turners obey left, so they'll queue
+  until your controller drives left phases), no right-on-red (right-turners obey
+  through), no in-box yielding (keep the no-collision model). I'll preserve
+  your accel/decel + car-following model and graft the turn system on top.
+
+  Writing the full cars.ts now.
+
+⏺ Write(cars.ts)  ⎿  Added 221 lines, removed 166 lines
+       1  // ------------------------------------------------------------
+          ---------------
+       2  // cars.ts — the Cars component: a single fleet that owns the w
+          hole car pool.
+       3 -// Cars spawn at the far end of an approach, travel a through l
+         -ane, and may turn                                              
+       4 -// left or right through the intersection.                     
+       3 +// Cars spawn at the far end of an approach, travel a through l
+         +ane, obey the                                                  
+       4 +// signal for their movement, and may turn left or right throug
+         +h the                                                          
+       5 +// intersection via a 3-phase path (approach/merge -> 90° arc -
+         +> exit).                                                       
+       6  //
+       6 -// Ownership (see PLAN.md): the AGENT builds the Car type, the 
+         -pool, the color                                                
+       7 -// table, render(), turn-chance storage, and the class skeleton
+         -. The USER owns                                                
+       8 -// the movement logic in update() and the demand() sensor — bot
+         -h stubbed here.                                                
+       7 +// Signal obedience (per project decisions):                   
+       8 +//   - straight + right turns obey the THROUGH signal (no right
+         +-on-red)                                                       
+       9 +//   - left turns obey the LEFT signal (protected lefts)       
+      10 +//   - once a car crosses the stop line it is committed and ign
+         +ores the light                                                 
+      11 +// No in-box collision/yield modeling: cars may overlap inside 
+         +the box; only                                                  
+      12 +// same-lane following distance applies on approach.           
+      13  // ------------------------------------------------------------
+          ---------------
+      14  import {
+      15    Approach,
+     ...
+      20    type Scene,
+      21    type SignalView,
+      22  } from "./types";
+      19 -import { FAR, HALF, LANE_INNER, LANE_OUTER } from "./scene";   
+      23 +import {                                                       
+      24 +  FAR,                                                         
+      25 +  HALF,                                                        
+      26 +  LANE_INNER,                                                  
+      27 +  LANE_OUTER,                                                  
+      28 +  LANE_LEFT,                                                   
+      29 +  LANE_RIGHT,                                                  
+      30 +} from "./scene";                                              
+      31  
+      32  const CAR_LEN = 30,
+      33    CAR_WID = 16,
+      34    CAR_Z = 9, // lifted slightly off the road so it reads as a c
+          ar
+      24 -  CAR_GAP = 5; // gap between cars                             
+      35 +  CAR_GAP = 5; // gap to keep behind the car ahead             
+      36  
+      37 +// Stop the car's center here so its front rests at the painted
+         + line (d = HALF).                                              
+      38 +const STOP_D = HALF + CAR_LEN / 2;                             
+      39 +// Cars are treated as "waiting" (for demand sensing) at/under 
+         +this speed.                                                    
+      40 +const WAIT_SPEED = 1;                                          
+      41 +                                                               
+      42 +// --- Turn geometry (ported from the original cars.js) -------
+         +---------------                                                
+      43 +// Lateral-merge window: hold the through lane until LC_START, 
+         +then smoothstep                                                
+      44 +// into the turn lane by LC_END (both measured as distance-ahea
+         +d-of-center d).                                                
+      45 +const LC_START = 300,                                          
+      46 +  LC_END = 160;                                                
+      47 +function laneChangeLat(d: number, from: number, to: number): nu
+         +mber {                                                         
+      48 +  if (d >= LC_START) return from;                              
+      49 +  if (d <= LC_END) return to;                                  
+      50 +  const t = (LC_START - d) / (LC_START - LC_END);              
+      51 +  return from + (to - from) * (t * t * (3 - 2 * t)); // smooths
+         +tep                                                            
+      52 +}                                                              
+      53 +                                                               
+      54 +const HP = Math.PI / 2;                                        
+      55 +// Left: inner through lane -> center, a wide CCW arc onto the 
+         +cross street's                                                 
+      56 +// inner lane. Right: outer through lane -> right-turn lane, a 
+         +tight CW arc onto                                              
+      57 +// the cross street's outer lane. One quarter-circle config per
+         + approach.                                                     
+      58 +const LT_R = 100,                                              
+      59 +  LT_DA = LT_R - LANE_INNER; // 62: distance-ahead-of-center to
+         + begin the arc                                                 
+      60 +const RT_R = 40,                                               
+      61 +  RT_DA = LANE_OUTER + RT_R, // 116                            
+      62 +  RT_C = LANE_RIGHT + RT_R; // 154: arc-center offset          
+      63 +                                                               
+      64 +type TurnConfig = {                                            
+      65 +  cx: number;                                                  
+      66 +  cy: number;                                                  
+      67 +  r: number;                                                   
+      68 +  dir: number; // +1 = CCW (left), -1 = CW (right)             
+      69 +  t0: number; // arc start angle                               
+      70 +  t1: number; // arc end angle                                 
+      71 +  dA: number; // distance-ahead-of-center at which the arc begi
+         +ns                                                             
+      72 +  exit: [number, number]; // exit heading (unit vector)        
+      73 +};                                                             
+      74 +                                                               
+      75 +const LEFT_TURNS: Record<Approach, TurnConfig> = {             
+      76 +  [Approach.South]: { cx: -LT_R, cy: -LT_DA, r: LT_R, dir: 1, t
+         +0: 0, t1: HP, dA: LT_DA, exit: [-1, 0] },                      
+      77 +  [Approach.North]: { cx: LT_R, cy: LT_DA, r: LT_R, dir: 1, t0:
+         + 2 * HP, t1: 3 * HP, dA: LT_DA, exit: [1, 0] },                
+      78 +  [Approach.West]: { cx: -LT_DA, cy: LT_R, r: LT_R, dir: 1, t0:
+         + 3 * HP, t1: 4 * HP, dA: LT_DA, exit: [0, 1] },                
+      79 +  [Approach.East]: { cx: LT_DA, cy: -LT_R, r: LT_R, dir: 1, t0:
+         + HP, t1: 2 * HP, dA: LT_DA, exit: [0, -1] },                   
+      80 +};                                                             
+      81 +const RIGHT_TURNS: Record<Approach, TurnConfig> = {            
+      82 +  [Approach.South]: { cx: RT_C, cy: -RT_DA, r: RT_R, dir: -1, t
+         +0: 2 * HP, t1: HP, dA: RT_DA, exit: [1, 0] },                  
+      83 +  [Approach.North]: { cx: -RT_C, cy: RT_DA, r: RT_R, dir: -1, t
+         +0: 0, t1: -HP, dA: RT_DA, exit: [-1, 0] },                     
+      84 +  [Approach.East]: { cx: RT_DA, cy: RT_C, r: RT_R, dir: -1, t0:
+         + -HP, t1: -2 * HP, dA: RT_DA, exit: [0, 1] },                  
+      85 +  [Approach.West]: { cx: -RT_DA, cy: -RT_C, r: RT_R, dir: -1, t
+         +0: HP, t1: 0, dA: RT_DA, exit: [0, -1] },                      
+      86 +};                                                             
+      87 +                                                               
+      88  // --- Car ----------------------------------------------------
+          --------------
+      27 -// render depends on exactly these fields; update() must popula
+         -te them. The user                                              
+      28 -// may add movement fields (speed, lane, turn config, phase, …)
+         - freely.                                                       
+      89 +// render depends on: active, x, y, heading (unit vector), colo
+         +r.                                                             
+      90 +type Phase = "approach" | "arc" | "exit";                      
+      91  export interface Car {
+      92    active: boolean;
+      93    x: number;
+     ...
+       96    desiredSpeed: number;
+       97    currentSpeed: number;
+       98    color: string;
+       37 -  lane: number;                                               
+       99 +  // movement bookkeeping                                     
+      100 +  approach: Approach;                                         
+      101 +  lane: number; // spawn through-lane (LANE_INNER | LANE_OUTER
+          +)                                                             
+      102 +  turn: TurnDirection | null; // intended maneuver (null = str
+          +aight)                                                        
+      103 +  phase: Phase;                                               
+      104 +  d: number; // distance ahead of center (approach phase)     
+      105 +  theta: number; // current arc angle (arc phase)             
+      106  }
+      107  
+      108  // --- Colors (hex + weight of occurrence) -------------------
+           ---------------
+     ...
+      131  type ApproachData = {
+      132    leftTurnChance: number;
+      133    rightTurnChance: number;
+       66 -  // The rate at which cars spawn at this approach (in cars pe
+          -r second).                                                    
+      134 +  // spawn rate (cars/sec) and its uniform +/- variance       
+      135    spawnRate: number;
+       68 -  // The variance in the spawn rate (in cars per second).     
+      136    spawnVariance: number;
+      137    timeToNextSpawn: number | null;
+       71 -  // Set of cars at this approach, in order of appearance. We 
+          -use a set for ease of removal.                                
+       72 -  // Sets are guaranteed to preserve insertion order in JS.   
+      138 +  // active cars on this approach, in spawn order (front of qu
+          +eue first)                                                    
+      139    cars: Car[];
+      140  };
+      141  
+     ...
+      144    private pool: Car[] = [];
+      145  
+      146    private approachData: Record<Approach, ApproachData> = {
+       81 -    [Approach.North]: {                                       
+       82 -      leftTurnChance: 0.2,                                    
+       83 -      rightTurnChance: 0.2,                                   
+       84 -      spawnRate: 1.2,                                         
+       85 -      spawnVariance: 0.8,                                     
+       86 -      timeToNextSpawn: null,                                  
+       87 -      cars: [],                                               
+       88 -    },                                                        
+       89 -    [Approach.South]: {                                       
+       90 -      leftTurnChance: 0.2,                                    
+       91 -      rightTurnChance: 0.2,                                   
+       92 -      spawnRate: 1,                                           
+       93 -      spawnVariance: 0.5,                                     
+       94 -      timeToNextSpawn: null,                                  
+       95 -      cars: [],                                               
+       96 -    },                                                        
+       97 -    [Approach.East]: {                                        
+       98 -      leftTurnChance: 0.2,                                    
+       99 -      rightTurnChance: 0.2,                                   
+      100 -      spawnRate: 1,                                           
+      101 -      spawnVariance: 0.5,                                     
+      102 -      timeToNextSpawn: null,                                  
+      103 -      cars: [],                                               
+      104 -    },                                                        
+      105 -    [Approach.West]: {                                        
+      106 -      leftTurnChance: 0.2,                                    
+      107 -      rightTurnChance: 0.2,                                   
+      108 -      spawnRate: 1,                                           
+      109 -      spawnVariance: 0.5,                                     
+      110 -      timeToNextSpawn: null,                                  
+      111 -      cars: [],                                               
+      112 -    },                                                        
+      147 +    [Approach.North]: { leftTurnChance: 0.2, rightTurnChance: 
+          +0.2, spawnRate: 1.2, spawnVariance: 0.8, timeToNextSpawn: null
+          +, cars: [] },                                                 
+      148 +    [Approach.South]: { leftTurnChance: 0.2, rightTurnChance: 
+          +0.2, spawnRate: 1, spawnVariance: 0.5, timeToNextSpawn: null, 
+          +cars: [] },                                                   
+      149 +    [Approach.East]: { leftTurnChance: 0.2, rightTurnChance: 0
+          +.2, spawnRate: 1, spawnVariance: 0.5, timeToNextSpawn: null, c
+          +ars: [] },                                                    
+      150 +    [Approach.West]: { leftTurnChance: 0.2, rightTurnChance: 0
+          +.2, spawnRate: 1, spawnVariance: 0.5, timeToNextSpawn: null, c
+          +ars: [] },                                                    
+      151    };
+      152  
+      153    constructor(
+     ...
+      162        active: false,
+      163        x: 0,
+      164        y: 0,
+      127 -      heading: APPROACH_TO_HEADING[Approach.North],           
+      165 +      heading: [0, 1],                                        
+      166        desiredSpeed: 60,
+      167        currentSpeed: 0,
+      168        color: "#fff",
+      131 -      lane: 0,                                                
+      169 +      approach: Approach.North,                               
+      170 +      lane: LANE_INNER,                                       
+      171 +      turn: null,                                             
+      172 +      phase: "approach",                                      
+      173 +      d: 0,                                                   
+      174 +      theta: 0,                                               
+      175      };
+      176      this.pool.push(c);
+      177      return c;
+     ...
+      180    private release(c: Car): void {
+      181      c.active = false;
+      182      c.currentSpeed = 0;
+      140 -    c.lane = 0;                                               
+      183    }
+      184  
+      185    private getSpawnInterval(approach: Approach): number {
+     ...
+      187      return 1 / data.spawnRate + (Math.random() - 0.5) * data.s
+           pawnVariance;
+      188    }
+      189  
+      148 -  private getSpawnPosition(approach: Approach, lane: number): 
+          -[number, number] {                                            
+      149 -    return this.scene.legXY(approach, FAR + CAR_LEN, lane);   
+      150 -  }                                                           
+      151 -                                                              
+      152 -  private move(c: Car, dt: number): void {                    
+      153 -    const [hx, hy] = c.heading;                               
+      154 -    c.x += hx * c.currentSpeed * dt;                          
+      155 -    c.y += hy * c.currentSpeed * dt;                          
+      156 -  }                                                           
+      157 -                                                              
+      158 -  private isBeforeIntersection(c: Car, approach: Approach): bo
+          -olean {                                                       
+      159 -    return (                                                  
+      160 -      (approach === Approach.North &&                         
+      161 -        c.y > this.scene.legXY(approach, HALF, c.lane)[1]) || 
+      162 -      (approach === Approach.South &&                         
+      163 -        c.y < this.scene.legXY(approach, HALF, c.lane)[1]) || 
+      164 -      (approach === Approach.East &&                          
+      165 -        c.x < this.scene.legXY(approach, HALF, c.lane)[0]) || 
+      166 -      (approach === Approach.West &&                          
+      167 -        c.x > this.scene.legXY(approach, HALF, c.lane)[0])    
+      168 -    );                                                        
+      169 -  }                                                           
+      170 -                                                              
+      190    // --- public mechanism ------------------------------------
+           ---------------
+      191    setTurnChance(
+      192      approach: Approach,
+      193      direction: TurnDirection,
+      194      chance: number,
+      195    ): void {
+      177 -    const approachData = this.approachData[approach];         
+      178 -    if (direction === TurnDirection.Left) {                   
+      179 -      approachData.leftTurnChance = chance;                   
+      180 -    } else {                                                  
+      181 -      approachData.rightTurnChance = chance;                  
+      182 -    }                                                         
+      196 +    const data = this.approachData[approach];                 
+      197 +    if (direction === TurnDirection.Left) data.leftTurnChance 
+          += chance;                                                     
+      198 +    else data.rightTurnChance = chance;                       
+      199    }
+      200  
+      201 +  // The signal movement a car obeys: left turns -> Left; stra
+          +ight/right -> Through.                                        
+      202 +  private governingMovement(c: Car): Movement {               
+      203 +    return c.turn === TurnDirection.Left ? Movement.Left : Mov
+          +ement.Through;                                                
+      204 +  }                                                           
+      205 +                                                              
+      206    // Whether a car is waiting at the stop line for this approa
+           ch + movement.
+      186 -  // TODO(you): demand — derive from waiting cars once movemen
+          -t lands.                                                      
+      187 -  demand(_approach: Approach, _movement: Movement): boolean { 
+      188 -    return false;                                             
+      207 +  demand(approach: Approach, movement: Movement): boolean {   
+      208 +    return this.approachData[approach].cars.some(             
+      209 +      (c) =>                                                  
+      210 +        c.active &&                                           
+      211 +        c.phase === "approach" &&                             
+      212 +        c.currentSpeed <= WAIT_SPEED &&                       
+      213 +        c.d - STOP_D > -CAR_LEN && // at or before the line (n
+          +ot yet committed)                                             
+      214 +        this.governingMovement(c) === movement,               
+      215 +    );                                                        
+      216    }
+      217  
+      191 -  private distanceToCar(car: Car, carAhead: Car): number {    
+      192 -    if (!carAhead) return Infinity;                           
+      193 -    return Math.hypot(car.x - carAhead.x, car.y - carAhead.y);
+      218 +  // --- movement helpers ------------------------------------
+          +---------------                                               
+      219 +  // Queue key: turning cars peel into their own turn-lane que
+          +ue so a car waiting                                           
+      220 +  // to turn doesn't block straight traffic in the through lan
+          +e it spawned in.                                              
+      221 +  private laneKey(c: Car): string {                           
+      222 +    if (c.turn === TurnDirection.Left) return "L";            
+      223 +    if (c.turn === TurnDirection.Right) return "R";           
+      224 +    return c.lane === LANE_INNER ? "TI" : "TO";               
+      225    }
+      226  
+      196 -  private shouldSlow(approach: Approach, car: Car, carAhead: C
+          -ar): boolean {                                                
+      197 -    // Car should slow down if the car ahead is too close, and
+          - the car is moving faster than the car ahead.                 
+      198 -    // min distance is based on the speed of the car relative 
+          -to the car ahead, converted to a distance.                    
+      199 -    if (carAhead) {                                           
+      200 -      const minDistance =                                     
+      201 -        CAR_LEN + CAR_GAP + (car.currentSpeed - carAhead.curre
+          -ntSpeed);                                                     
+      202 -      if (this.distanceToCar(car, carAhead) < minDistance) {  
+      203 -        return true;                                          
+      204 -      }                                                       
+      205 -    }                                                         
+      206 -    let dist =                                                
+      207 -      approach === Approach.North || approach === Approach.Sou
+          -th                                                            
+      208 -        ? car.y - this.scene.legXY(approach, HALF + CAR_LEN * 
+          -2, car.lane)[1]                                               
+      209 -        : car.x - this.scene.legXY(approach, HALF + CAR_LEN * 
+          -2, car.lane)[0];                                              
+      210 -    // dist -= CAR_LEN + CAR_GAP;                             
+      211 -    return (                                                  
+      212 -      this.signals.stateOf(approach, Movement.Through) !== Sig
+          -nalState.Green &&                                             
+      213 -      dist < 100 &&                                           
+      214 -      dist > 0                                                
+      215 -    );                                                        
+      227 +  private canProceed(state: SignalState): boolean {           
+      228 +    return state === SignalState.Green || state === SignalStat
+          +e.FlashingYellow;                                             
+      229    }
+      230  
+      218 -  // --- game-loop contract ----------------------------------
+          ----------------                                               
+      219 -  // TODO(you): movement — spawning, advancing, lane changes, 
+          -turns, retiring,                                              
+      220 -  // and obeying signals. The stub below seeds a few stationar
+          -y cars (one per                                               
+      221 -  // approach, in the inner through lane) so render() is visib
+          -ly exercised.                                                 
+      222 -  update(_dt: number): void {                                 
+      223 -    // We first retire any cars that have left the scene.     
+      224 -    for (const c of this.pool) {                              
+      225 -      if (!c.active) continue;                                
+      226 -      const farPlusCarLength = FAR + CAR_LEN;                 
+      227 -      if (                                                    
+      228 -        c.x < -farPlusCarLength ||                            
+      229 -        c.x > farPlusCarLength ||                             
+      230 -        c.y < -farPlusCarLength ||                            
+      231 -        c.y > farPlusCarLength                                
+      232 -      ) {                                                     
+      233 -        this.release(c);                                      
+      231 +  // Stop for a red/yellow light only while still approaching 
+          +the line. Brakes                                              
+      232 +  // "just in time" (kinematic stopping distance) so the car h
+          +alts near the line                                            
+      233 +  // rather than far short of it.                             
+      234 +  private blockedBySignal(c: Car): boolean {                  
+      235 +    if (c.phase !== "approach") return false; // committed onc
+          +e turning                                                     
+      236 +    const dist = c.d - STOP_D;                                
+      237 +    if (dist <= 0) return false; // already crossed the line  
+      238 +    if (this.canProceed(this.signals.stateOf(c.approach, this.
+          +governingMovement(c))))                                       
+      239 +      return false;                                           
+      240 +    const stopDist = (c.currentSpeed * c.currentSpeed) / (2 * 
+          +c.desiredSpeed);                                              
+      241 +    return dist <= stopDist + CAR_LEN;                        
+      242 +  }                                                           
+      243 +                                                              
+      244 +  // Keep a speed-dependent following gap behind the car ahead
+          + in the same queue.                                           
+      245 +  private blockedByCar(c: Car, ahead: Car | undefined): boolea
+          +n {                                                           
+      246 +    if (!ahead || ahead.phase !== "approach") return false;   
+      247 +    const gap = Math.hypot(c.x - ahead.x, c.y - ahead.y);     
+      248 +    const minGap =                                            
+      249 +      CAR_LEN + CAR_GAP + Math.max(0, c.currentSpeed - ahead.c
+          +urrentSpeed);                                                 
+      250 +    return gap < minGap;                                      
+      251 +  }                                                           
+      252 +                                                              
+      253 +  // Advance one car by dt through its current phase, then ref
+          +resh heading from                                             
+      254 +  // the actual motion (so it rotates naturally through the ar
+          +c/merge).                                                     
+      255 +  private advance(c: Car, dt: number): void {                 
+      256 +    const px = c.x,                                           
+      257 +      py = c.y;                                               
+      258 +    if (c.phase === "approach") {                             
+      259 +      c.d -= c.currentSpeed * dt;                             
+      260 +      const s = c.turn                                        
+      261 +        ? laneChangeLat(c.d, c.lane, c.turn === TurnDirection.
+          +Left ? LANE_LEFT : LANE_RIGHT)                                
+      262 +        : c.lane;                                             
+      263 +      [c.x, c.y] = this.scene.legXY(c.approach, c.d, s);      
+      264 +      if (c.turn) {                                           
+      265 +        const cfg = (c.turn === TurnDirection.Left ? LEFT_TURN
+          +S : RIGHT_TURNS)[c.approach];                                 
+      266 +        if (c.d <= cfg.dA) {                                  
+      267 +          c.phase = "arc";                                    
+      268 +          c.theta = cfg.t0;                                   
+      269 +        }                                                     
+      270        }
+      271 +    } else if (c.phase === "arc") {                           
+      272 +      const cfg = (c.turn === TurnDirection.Left ? LEFT_TURNS 
+          +: RIGHT_TURNS)[c.approach];                                   
+      273 +      c.theta += cfg.dir * (c.currentSpeed / cfg.r) * dt;     
+      274 +      const done = cfg.dir > 0 ? c.theta >= cfg.t1 : c.theta <
+          += cfg.t1;                                                     
+      275 +      if (done) {                                             
+      276 +        c.theta = cfg.t1;                                     
+      277 +        c.phase = "exit";                                     
+      278 +        c.heading = cfg.exit;                                 
+      279 +      }                                                       
+      280 +      c.x = cfg.cx + cfg.r * Math.cos(c.theta);               
+      281 +      c.y = cfg.cy + cfg.r * Math.sin(c.theta);               
+      282 +    } else {                                                  
+      283 +      c.x += c.heading[0] * c.currentSpeed * dt;              
+      284 +      c.y += c.heading[1] * c.currentSpeed * dt;              
+      285      }
+      286 +    const dx = c.x - px,                                      
+      287 +      dy = c.y - py,                                          
+      288 +      m = Math.hypot(dx, dy);                                 
+      289 +    if (m > 1e-3) c.heading = [dx / m, dy / m]; // keep last h
+          +eading when stopped                                           
+      290 +  }                                                           
+      291  
+      292 +  private spawn(approach: Approach, data: ApproachData): void 
+          +{                                                             
+      293 +    const car = this.acquire();                               
+      294 +    car.active = true;                                        
+      295 +    car.approach = approach;                                  
+      296 +    car.lane = Math.random() < 0.5 ? LANE_INNER : LANE_OUTER; 
+      297 +    // inner lane may turn left; outer lane may turn right; el
+          +se straight                                                   
+      298 +    if (car.lane === LANE_INNER && Math.random() < data.leftTu
+          +rnChance)                                                     
+      299 +      car.turn = TurnDirection.Left;                          
+      300 +    else if (car.lane === LANE_OUTER && Math.random() < data.r
+          +ightTurnChance)                                               
+      301 +      car.turn = TurnDirection.Right;                         
+      302 +    else car.turn = null;                                     
+      303 +    car.phase = "approach";                                   
+      304 +    car.d = FAR + CAR_LEN;                                    
+      305 +    car.theta = 0;                                            
+      306 +    car.heading = APPROACH_TO_HEADING[approach];              
+      307 +    car.currentSpeed = car.desiredSpeed;                      
+      308 +    car.color = pickColor();                                  
+      309 +    [car.x, car.y] = this.scene.legXY(approach, car.d, car.lan
+          +e);                                                           
+      310 +    data.cars.push(car);                                      
+      311 +  }                                                           
+      312 +                                                              
+      313 +  // --- game-loop contract ----------------------------------
+          +---------------                                               
+      314 +  update(dt: number): void {                                  
+      315 +    const bound = FAR + CAR_LEN;                              
+      316      for (const [approach, data] of Object.entries(this.approac
+           hData) as [
+      317        Approach,
+      318        ApproachData,
+      319      ][]) {
+      241 -      // remove any inactive cars                             
+      320 +      // retire cars that have left the scene, then drop them 
+          +from the queue                                                
+      321 +      for (const c of data.cars) {                            
+      322 +        if (Math.abs(c.x) > bound || Math.abs(c.y) > bound) th
+          +is.release(c);                                                
+      323 +      }                                                       
+      324        data.cars = data.cars.filter((c) => c.active);
+      243 -      // check if it's time to spawn a new car                
+      244 -      if (data.timeToNextSpawn === null) {                    
+      325 +                                                              
+      326 +      // spawn on the per-approach timer                      
+      327 +      if (data.timeToNextSpawn === null)                      
+      328          data.timeToNextSpawn = this.getSpawnInterval(approach)
+           ;
+      246 -      }                                                       
+      247 -      data.timeToNextSpawn -= _dt;                            
+      329 +      data.timeToNextSpawn -= dt;                             
+      330        if (data.timeToNextSpawn <= 0) {
+      249 -        // Spawn a new car                                    
+      250 -        const car = this.acquire();                           
+      251 -        car.active = true;                                    
+      252 -        car.lane = Math.random() < 0.5 ? LANE_INNER : LANE_OUT
+          -ER;                                                           
+      253 -        car.currentSpeed = car.desiredSpeed;                  
+      254 -        data.cars.push(car);                                  
+      255 -        // Set the initial position and heading of the car    
+      256 -        const [x, y] = this.getSpawnPosition(approach, car.lan
+          -e);                                                           
+      257 -        car.x = x;                                            
+      258 -        car.y = y;                                            
+      259 -        car.heading = APPROACH_TO_HEADING[approach];          
+      260 -        car.color = pickColor();                              
+      331 +        this.spawn(approach, data);                           
+      332          data.timeToNextSpawn = this.getSpawnInterval(approach)
+           ;
+      333        }
+      263 -      // Move the cars                                        
+      264 -      // Now we update the positions of all active cars.      
+      265 -      const carsInLane = Object.groupBy(data.cars, (c) => c.la
+          -ne);                                                          
+      266 -      for (const cars of Object.values(carsInLane) as [Car[]])
+          - {                                                            
+      267 -        for (let i = 0; i < cars.length; i++) {               
+      268 -          const c = cars[i];                                  
+      269 -          const carAhead = cars[i - 1];                       
+      270 -          if (this.shouldSlow(approach, c, carAhead)) {       
+      271 -            c.currentSpeed = Math.max(0, c.currentSpeed - c.de
+          -siredSpeed * _dt);                                            
+      272 -          } else {                                            
+      273 -            c.currentSpeed = Math.min(                        
+      274 -              c.desiredSpeed,                                 
+      275 -              c.currentSpeed + c.desiredSpeed * _dt,          
+      276 -            );                                                
+      277 -          }                                                   
+      334 +                                                              
+      335 +      // per queue: set speed (signal + following), then advan
+          +ce                                                            
+      336 +      const queues = Object.groupBy(data.cars, (c) => this.lan
+          +eKey(c));                                                     
+      337 +      for (const queue of Object.values(queues)) {            
+      338 +        if (!queue) continue;                                 
+      339 +        for (let i = 0; i < queue.length; i++) {              
+      340 +          const c = queue[i];                                 
+      341 +          const slow = this.blockedBySignal(c) || this.blocked
+          +ByCar(c, queue[i - 1]);                                       
+      342 +          const a = c.desiredSpeed; // accel/decel magnitude  
+      343 +          c.currentSpeed = slow                               
+      344 +            ? Math.max(0, c.currentSpeed - a * dt)            
+      345 +            : Math.min(c.desiredSpeed, c.currentSpeed + a * dt
+          +);                                                            
+      346          }
+      279 -        // Update the position of the car based on its heading
+          - and speed                                                    
+      280 -        for (const c of cars) {                               
+      281 -          this.move(c, _dt);                                  
+      282 -        }                                                     
+      347 +        for (const c of queue) this.advance(c, dt);           
+      348        }
+      349      }
+      285 -                                                              
+      286 -    // advancing                                              
+      287 -                                                              
+      288 -    // lane changes                                           
+      289 -                                                              
+      290 -    // turns                                                  
+      291 -                                                              
+      292 -    // retiring                                               
+      293 -                                                              
+      294 -    // obeying signals                                        
+      350    }
+      351  
+      352    render(ctx: CanvasRenderingContext2D): void {
+
+⏺ Now typecheck and verify in the browser.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ tsc clean. Let me confirm the server is up and capture a motion sequence (cars
+  should move on green, queue on red).
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ No console errors. Let me look at two frames to confirm motion and queueing.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Frame 1 is right after load (no spawns yet). Let me check a later frame and
+  query the live car count.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Cars are spawning and moving (blue car descending the north leg, silver/red
+  queuing in from the east on red, traffic on the south leg). It's early and
+  sparse. Let me force frequent turns via the API and let it fill in, then
+  capture the intersection close-up to confirm turns + queueing.
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ Now it's clear and the core behaviors are working. In this frame the south 
+  signal shows green-through / red-left, and:
+
+  - West leg (left) and East leg (right) have clean queues stopped right at
+  their stop lines (red phase) — signal obedience + stopping at the line (not
+  short) both work. ✓
+  - North/South flow on green; the inner-lane buildup is left-turn cars
+  correctly queuing because left stays red (protected lefts). ✓
+
+  Let me grab one more frame for a right-turn arc and re-run the demand probe
+  cleanly.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Demand sensor works and discriminates correctly (left movements waiting
+  because protected-left stays red; through movements waiting where queued). Let
+  me confirm a turn arc visually.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Confirmed across the sequence: in box_e the East/West through traffic is 
+  flowing across the box (the horizontal row of cars), with North/South now
+  queued — the opposite phase from box_c. So through-movement across the
+  intersection, phase-correct stopping, queuing, turns (angled cars mid-arc),
+  and the demand sensor all work.
+
+  Done — cars.ts is now fully functional
+
+  I executed the plan end to end. tsc --noEmit clean, no console errors.
+
+  Implemented
+  - Turns — ported the original 3-phase path (approach/merge → 90° arc → exit).
+  Left = wide CCW R=100 onto the cross street's inner lane; right = tight CW
+  R=40 onto the outer lane. I verified the leg-local merge and the world-space
+  arc compose exactly (e.g. legXY(south, dA, 0) lands on the south-left arc
+  start).
+  - Lane-change merge — ported laneChangeLat smoothstep; turning cars slide into
+  the left/right turn lane before the line.
+  - Turn intent wired up — inner-lane cars may turn left (leftTurnChance),
+  outer-lane may turn right (rightTurnChance); the previously-dead chances now
+  drive spawns.
+  - Signal obedience per your decisions — straight/right obey through, left
+  obeys left (protected), and a car ignores the light once it's crossed the line
+  (committed).
+  - demand() is real — returns true when a stopped car is waiting before the
+  line for that movement (right counts under through). Verified live:
+  north_left/south_left true (protected red), east_through/west_through true
+  (queued at red).
+
+  Design choices you should know about
+  1. Braking model — I replaced the flat dist < 100 trigger with kinematic "stop
+  just in time" (stopDist = v²/2a), so cars now halt at the line instead of ~2
+  car-lengths short.
+  2. Queue separation — cars are grouped for following by laneKey (left / right
+  / inner-through / outer-through), so a left-turn car waiting on red doesn't
+  block straight traffic in the lane it spawned from.
+  3. Cleanup — removed the dead isBeforeIntersection, fixed the
+  Object.values(...) as [Car[]] cast, and the stop point now uses HALF + 
+  CAR_LEN/2.
+  4. Speed is still your desiredSpeed = 60 (the original sim ran at 140 — say
+  the word if you want that pace back).
+
+  Two things to expect (by your decisions, not bugs)
+  - Left-turn cars will pile up indefinitely in every approach until your
+  controller drives a left green phase — protected lefts never go on a
+  through-only controller. That growing inner-lane queue is expected.
+  - No in-box yielding — once you enable left phases, left-turners will overlap
+  oncoming through traffic mid-box (no collisions, as agreed).
+
+  I left the changes uncommitted so you can run and tune first. Want me to
+  commit it (your-work style, no AI trailer), or are you going to drive it from
+  your controller first?
+
+✻ Cogitated for 12m 46s
+
+※ recap: Goal: get the TypeScript intersection sim's cars fully working. I rewrote cars.ts with turns, lane merges, signal obedience, and a real demand sensor; it's verified and typechecks. Next: commit it, or you test from your controller first.
+
+❯ commit it                                                                     
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Committing cars.ts only — leaving your traffic_controller.ts edits and the
+  next_phase.txt export alone, as you asked.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Committed as c3d3168 (cars.ts only, no AI trailer).
+
+  Working tree still has your two untouched items:
+  - traffic_controller.ts — your in-progress edits, left for you.
+  - conversation/next_phase.txt — the /export output, still untracked.
+
+  cars.ts is in and verified (turns, merging, protected-left obedience, real
+  demand()). Whenever you wire a left green phase into the controller, the
+  queued left-turners will start flowing.
+
+✻ Sautéed for 1m 2s
+
+※ recap: Goal: build out the TypeScript intersection sim. I just committed the full car-movement logic in cars.ts (turns, merging, signal obedience, demand). Next: you wire a left-turn green phase into traffic_controller.ts so queued left-turners can move.
+
+❯ Can you create a commit message for my changes to `traffic_controller.ts`?    
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Here's a commit message for your traffic_controller.ts rewrite:
+
+  Add protected left phases via a behavior-tree controller
+
+  Replace the fixed setTimeout state machine with a small behavior-tree
+  driver (Sequence/Selector combinators) ticked once per second.
+
+  - Add protected left-turn phases: the cycle is now NorthSouthLeft ->
+    NorthSouth -> EastWestLeft -> EastWest, each followed by a yellow
+    before the next phase.
+  - Per-phase durations: 4s left arrows, 6s through greens, 3s yellows.
+  - clearSignals() drops everything to red each tick, then updateSignals()
+    lights only the active phase's movement green (or yellow).
+  - The tree advances the phase when the current timer expires, otherwise
+    ticks the elapsed clock.
+
+  This now drives the left greens, so the left-turn cars that were piling up in
+  cars.ts will actually flow during the left phases.
+
+  Two small heads-ups before you commit (your call, I didn't touch the file):
+  - There's a leftover console.log({ current, isYellow, elapsed }) in the
+  setInterval — probably want to drop it for a clean commit.
+  - IntersectionState.Stopped is defined but never used in order, and the
+  top-of-file comment block lost its TODO(you) header in the edit (a couple of
+  dangling // lines remain).
+
+  Want me to commit it with this message as-is, or are you cleaning up the
+  console.log first?
+
+✻ Baked for 35s
+
+❯ Thanks for catching that, I cleaned it up, I'm ready to commit                
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ console.log gone, tsc clean. Committing with the drafted message:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Committed as 615b625. Your controller now drives the protected left phases, so
+  the queued left-turners will flow during the NS-left / EW-left arrows.
+
+  Heads-up on the working tree:
+  - cars.ts has uncommitted changes again (looks like spawn-rate tuning /
+  formatting beyond what landed in ed66997) — left untouched since you didn't
+  ask me to commit it.
+  - conversation/next_phase.txt is still untracked.
+
+  Say the word if you want either of those handled.
+
+✻ Crunched for 32s
+
+※ recap: Goal: make the TypeScript intersection sim fully functional. Cars and the behavior-tree controller (with protected lefts) are committed and working. Next: decide whether to commit your remaining uncommitted cars.ts spawn-rate tweaks.
