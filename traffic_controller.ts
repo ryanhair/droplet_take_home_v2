@@ -9,87 +9,124 @@ import { Approach, Movement, SignalState } from "./types";
 
 const api = window.intersection;
 
-// TODO(you): signal-timing policy — timer-driven changes, opposing left-turn
-// phasing, vehicle sensors (api.demand(approach, movement)), and a pedestrian
-// walk phase. Per-approach turn probabilities are also tunable here, e.g.
 //   api.setTurnChance(Approach.North, TurnDirection.Left, 0.25);
 //
 // Example call (the public API is fully in place by the time this runs):
 // api.setSignal(Approach.North, Movement.Through, SignalState.Green);
 // if (api.demand(Approach.North, Movement.Through)) {}
 
+type Node = () => boolean;
+
+const Sequence = (nodes: Node[]) => () => {
+  for (const node of nodes) {
+    if (!node()) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const Selector = (nodes: Node[]) => () => {
+  for (const node of nodes) {
+    if (node()) {
+      return true;
+    }
+  }
+  return false;
+};
+
 enum IntersectionState {
-  Stopped,
+  NorthSouthLeft,
   NorthSouth,
-  NorthSouthYellow,
+  EastWestLeft,
   EastWest,
-  EastWestYellow,
+  Stopped,
 }
 
-function getNextState(current: IntersectionState): IntersectionState {
-  if (current === IntersectionState.Stopped) {
-    return IntersectionState.NorthSouth;
-  } else if (current === IntersectionState.NorthSouth) {
-    return IntersectionState.NorthSouthYellow;
-  } else if (current === IntersectionState.NorthSouthYellow) {
-    return IntersectionState.EastWest;
-  } else if (current === IntersectionState.EastWest) {
-    return IntersectionState.EastWestYellow;
-  } else if (current === IntersectionState.EastWestYellow) {
-    return IntersectionState.NorthSouth;
-  } else {
-    return IntersectionState.Stopped;
+function clearSignals() {
+  api.setSignal(Approach.North, Movement.Left, SignalState.Red);
+  api.setSignal(Approach.South, Movement.Left, SignalState.Red);
+  api.setSignal(Approach.East, Movement.Left, SignalState.Red);
+  api.setSignal(Approach.West, Movement.Left, SignalState.Red);
+  api.setSignal(Approach.North, Movement.Through, SignalState.Red);
+  api.setSignal(Approach.South, Movement.Through, SignalState.Red);
+  api.setSignal(Approach.East, Movement.Through, SignalState.Red);
+  api.setSignal(Approach.West, Movement.Through, SignalState.Red);
+}
+
+function updateSignals(phase: IntersectionState, isYellow: boolean) {
+  const signalState = isYellow ? SignalState.Yellow : SignalState.Green;
+  if (phase === IntersectionState.NorthSouthLeft) {
+    api.setSignal(Approach.North, Movement.Left, signalState);
+    api.setSignal(Approach.South, Movement.Left, signalState);
+  } else if (phase === IntersectionState.EastWestLeft) {
+    api.setSignal(Approach.East, Movement.Left, signalState);
+    api.setSignal(Approach.West, Movement.Left, signalState);
+  } else if (phase === IntersectionState.NorthSouth) {
+    api.setSignal(Approach.North, Movement.Through, signalState);
+    api.setSignal(Approach.South, Movement.Through, signalState);
+  } else if (phase === IntersectionState.EastWest) {
+    api.setSignal(Approach.East, Movement.Through, signalState);
+    api.setSignal(Approach.West, Movement.Through, signalState);
   }
 }
 
-function switchSignals(state: IntersectionState): void {
-  switch (state) {
-    case IntersectionState.NorthSouth:
-      api.setSignal(Approach.North, Movement.Through, SignalState.Green);
-      api.setSignal(Approach.South, Movement.Through, SignalState.Green);
-      api.setSignal(Approach.East, Movement.Through, SignalState.Red);
-      api.setSignal(Approach.West, Movement.Through, SignalState.Red);
-      break;
-    case IntersectionState.NorthSouthYellow:
-      api.setSignal(Approach.North, Movement.Through, SignalState.Yellow);
-      api.setSignal(Approach.South, Movement.Through, SignalState.Yellow);
-      api.setSignal(Approach.East, Movement.Through, SignalState.Red);
-      api.setSignal(Approach.West, Movement.Through, SignalState.Red);
-      break;
-    case IntersectionState.EastWest:
-      api.setSignal(Approach.North, Movement.Through, SignalState.Red);
-      api.setSignal(Approach.South, Movement.Through, SignalState.Red);
-      api.setSignal(Approach.East, Movement.Through, SignalState.Green);
-      api.setSignal(Approach.West, Movement.Through, SignalState.Green);
-      break;
-    case IntersectionState.EastWestYellow:
-      api.setSignal(Approach.North, Movement.Through, SignalState.Red);
-      api.setSignal(Approach.South, Movement.Through, SignalState.Red);
-      api.setSignal(Approach.East, Movement.Through, SignalState.Yellow);
-      api.setSignal(Approach.West, Movement.Through, SignalState.Yellow);
-      break;
-    case IntersectionState.Stopped:
-      api.setSignal(Approach.North, Movement.Through, SignalState.Red);
-      api.setSignal(Approach.South, Movement.Through, SignalState.Red);
-      api.setSignal(Approach.East, Movement.Through, SignalState.Red);
-      api.setSignal(Approach.West, Movement.Through, SignalState.Red);
-      break;
-  }
-}
+const intersection = {
+  order: [
+    IntersectionState.NorthSouthLeft,
+    IntersectionState.NorthSouth,
+    IntersectionState.EastWestLeft,
+    IntersectionState.EastWest,
+  ],
+  current: IntersectionState.NorthSouthLeft,
+  isYellow: false,
+  elapsed: 0,
+  yellowDuration: 3, // seconds
+  greenDuration: 6,
+  arrowDuration: 2,
+};
 
-function runTimer(state: IntersectionState) {
-  const next = getNextState(state);
-  if (
-    next === IntersectionState.EastWest ||
-    next === IntersectionState.NorthSouth
-  ) {
-    setTimeout(() => runTimer(next), 7000);
-  } else {
-    setTimeout(() => runTimer(next), 5000);
-  }
-  switchSignals(next);
-}
+const setPhase = (phase: IntersectionState, isYellow: boolean) => {
+  intersection.current = phase;
+  intersection.isYellow = isYellow;
+  intersection.elapsed = 0;
+};
 
-runTimer(IntersectionState.Stopped);
+const isTimerExpired = () => {
+  return (
+    intersection.elapsed >=
+    (intersection.isYellow
+      ? intersection.yellowDuration
+      : intersection.current === IntersectionState.NorthSouthLeft ||
+          intersection.current === IntersectionState.EastWestLeft
+        ? intersection.arrowDuration
+        : intersection.greenDuration)
+  );
+};
+
+const advance = () => {
+  if (!intersection.isYellow) {
+    setPhase(intersection.current, true);
+    return true;
+  }
+
+  const index = intersection.order.indexOf(intersection.current);
+  setPhase(intersection.order[(index + 1) % intersection.order.length], false);
+  return true;
+};
+
+const tick = () => {
+  clearSignals();
+  updateSignals(intersection.current, intersection.isYellow);
+  intersection.elapsed++;
+  return true;
+};
+
+const changePhaseBranch = Sequence([isTimerExpired, advance]);
+const defaultBranch = tick;
+
+const tree = Selector([changePhaseBranch, defaultBranch]);
+
+setInterval(tree, 1000);
 
 export {};
