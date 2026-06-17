@@ -10,15 +10,18 @@
 import {
   Approach,
   Movement,
+  SignalState,
   TurnDirection,
   type Component,
   type Scene,
+  type SignalView,
 } from "./types";
-import { LANE_INNER } from "./scene";
+import { FAR, HALF, LANE_INNER } from "./scene";
 
 const CAR_LEN = 30,
   CAR_WID = 16,
-  CAR_Z = 9; // lifted slightly off the road so it reads as a car
+  CAR_Z = 9, // lifted slightly off the road so it reads as a car
+  CAR_GAP = 5; // gap between cars
 
 // --- Car ------------------------------------------------------------------
 // render depends on exactly these fields; update() must populate them. The user
@@ -28,6 +31,7 @@ export interface Car {
   x: number;
   y: number;
   heading: [number, number]; // unit vector along travel
+  speed: number;
   color: string;
 }
 
@@ -47,32 +51,81 @@ function pickColor(): string {
   return CAR_COLORS[0].c;
 }
 
+const APPROACH_TO_HEADING: Record<Approach, [number, number]> = {
+  [Approach.North]: [0, -1],
+  [Approach.South]: [0, 1],
+  [Approach.East]: [-1, 0],
+  [Approach.West]: [1, 0],
+};
+
+type ApproachData = {
+  leftTurnChance: number;
+  rightTurnChance: number;
+  // The rate at which cars spawn at this approach (in cars per second).
+  spawnRate: number;
+  // The variance in the spawn rate (in cars per second).
+  spawnVariance: number;
+  timeToNextSpawn: number | null;
+  // Set of cars at this approach, in order of appearance. We use a set for ease of removal.
+  // Sets are guaranteed to preserve insertion order in JS.
+  cars: Car[];
+};
+
 export class Cars implements Component {
   // Object pool: reuse retired cars; grow only when all are in use.
   private pool: Car[] = [];
 
-  // Per-approach probability that a car pulls into the left- / right-turn lane.
-  private leftTurnChance: Record<Approach, number> = {
-    [Approach.North]: 0.2,
-    [Approach.South]: 0.2,
-    [Approach.East]: 0.2,
-    [Approach.West]: 0.2,
-  };
-  private rightTurnChance: Record<Approach, number> = {
-    [Approach.North]: 0.2,
-    [Approach.South]: 0.2,
-    [Approach.East]: 0.2,
-    [Approach.West]: 0.2,
+  private approachData: Record<Approach, ApproachData> = {
+    [Approach.North]: {
+      leftTurnChance: 0.2,
+      rightTurnChance: 0.2,
+      spawnRate: 1.2,
+      spawnVariance: 0.8,
+      timeToNextSpawn: null,
+      cars: [],
+    },
+    [Approach.South]: {
+      leftTurnChance: 0.2,
+      rightTurnChance: 0.2,
+      spawnRate: 1,
+      spawnVariance: 0.5,
+      timeToNextSpawn: null,
+      cars: [],
+    },
+    [Approach.East]: {
+      leftTurnChance: 0.2,
+      rightTurnChance: 0.2,
+      spawnRate: 1,
+      spawnVariance: 0.5,
+      timeToNextSpawn: null,
+      cars: [],
+    },
+    [Approach.West]: {
+      leftTurnChance: 0.2,
+      rightTurnChance: 0.2,
+      spawnRate: 1,
+      spawnVariance: 0.5,
+      timeToNextSpawn: null,
+      cars: [],
+    },
   };
 
-  private seeded = false;
-
-  constructor(private scene: Scene) {}
+  constructor(
+    private scene: Scene,
+    private signals: SignalView,
+  ) {}
 
   // --- pool ---------------------------------------------------------------
   private acquire(): Car {
     for (const c of this.pool) if (!c.active) return c;
-    const c: Car = { active: false, x: 0, y: 0, heading: [0, 1], color: "#fff" };
+    const c: Car = {
+      active: false,
+      x: 0,
+      y: 0,
+      heading: APPROACH_TO_HEADING[Approach.North],
+      speed: 60,
+      color: "#fff",
+    };
     this.pool.push(c);
     return c;
   }
@@ -81,11 +134,33 @@ export class Cars implements Component {
     c.active = false;
   }
 
+  private getSpawnInterval(approach: Approach): number {
+    const data = this.approachData[approach];
+    return 1 / data.spawnRate + (Math.random() - 0.5) * data.spawnVariance;
+  }
+
+  private getSpawnPosition(approach: Approach, lane: number): [number, number] {
+    return this.scene.legXY(approach, FAR + CAR_LEN, lane);
+  }
+
+  private move(c: Car): void {
+    const [hx, hy] = c.heading;
+    c.x += hx * c.speed * 0.016; // Assuming 60 FPS
+    c.y += hy * c.speed * 0.016;
+  }
+
   // --- public mechanism ---------------------------------------------------
-  setTurnChance(approach: Approach, direction: TurnDirection, chance: number): void {
-    const table =
-      direction === TurnDirection.Left ? this.leftTurnChance : this.rightTurnChance;
-    table[approach] = chance;
+  setTurnChance(
+    approach: Approach,
+    direction: TurnDirection,
+    chance: number,
+  ): void {
+    const approachData = this.approachData[approach];
+    if (direction === TurnDirection.Left) {
+      approachData.leftTurnChance = chance;
+    } else {
+      approachData.rightTurnChance = chance;
+    }
   }
 
   // Whether a car is waiting at the stop line for this approach + movement.
@@ -94,28 +169,81 @@ export class Cars implements Component {
     return false;
   }
 
+  private shouldStop(approach: Approach, car: Car, index: number): boolean {
+    let dist =
+      approach === Approach.North || approach === Approach.South
+        ? Math.abs(car.y - this.scene.legXY(approach, HALF, LANE_INNER)[1])
+        : Math.abs(car.x - this.scene.legXY(approach, HALF, LANE_INNER)[0]);
+    dist -= index * (CAR_LEN + CAR_GAP);
+    return (
+      this.signals.stateOf(approach, Movement.Through) !== SignalState.Green &&
+      dist < 10
+    );
+  }
+
   // --- game-loop contract -------------------------------------------------
   // TODO(you): movement — spawning, advancing, lane changes, turns, retiring,
   // and obeying signals. The stub below seeds a few stationary cars (one per
   // approach, in the inner through lane) so render() is visibly exercised.
   update(_dt: number): void {
-    if (this.seeded) return;
-    this.seeded = true;
-    // (world x, world y, heading toward the intersection) per approach
-    const seeds: { x: number; y: number; heading: [number, number] }[] = [
-      { x: LANE_INNER, y: -220, heading: [0, 1] }, // south approach, northbound
-      { x: -LANE_INNER, y: 220, heading: [0, -1] }, // north approach, southbound
-      { x: 220, y: LANE_INNER, heading: [-1, 0] }, // east approach, westbound
-      { x: -220, y: -LANE_INNER, heading: [1, 0] }, // west approach, eastbound
-    ];
-    for (const s of seeds) {
-      const c = this.acquire();
-      c.active = true;
-      c.x = s.x;
-      c.y = s.y;
-      c.heading = s.heading;
-      c.color = pickColor();
+    // We first retire any cars that have left the scene.
+    for (const c of this.pool) {
+      if (!c.active) continue;
+      const farPlusCarLength = FAR + CAR_LEN;
+      if (
+        c.x < -farPlusCarLength ||
+        c.x > farPlusCarLength ||
+        c.y < -farPlusCarLength ||
+        c.y > farPlusCarLength
+      ) {
+        this.release(c);
+      }
     }
+
+    for (const [approach, data] of Object.entries(this.approachData) as [
+      Approach,
+      ApproachData,
+    ][]) {
+      // remove any inactive cars
+      data.cars = data.cars.filter((c) => c.active);
+      // check if it's time to spawn a new car
+      if (data.timeToNextSpawn === null) {
+        data.timeToNextSpawn = this.getSpawnInterval(approach);
+      }
+      data.timeToNextSpawn -= _dt;
+      if (data.timeToNextSpawn <= 0) {
+        // Spawn a new car
+        const car = this.acquire();
+        car.active = true;
+        data.cars.push(car);
+        // Set the initial position and heading of the car
+        const [x, y] = this.getSpawnPosition(approach, LANE_INNER);
+        car.x = x;
+        car.y = y;
+        car.heading = APPROACH_TO_HEADING[approach];
+        car.color = pickColor();
+        data.timeToNextSpawn = this.getSpawnInterval(approach);
+      }
+      // Move the cars
+      // Now we update the positions of all active cars.
+      data.cars.forEach((c, i) => {
+        if (!c.active || this.shouldStop(approach, c, i)) {
+          return;
+        }
+        // Update the position of the car based on its heading and speed
+        this.move(c);
+      });
+    }
+
+    // advancing
+
+    // lane changes
+
+    // turns
+
+    // retiring
+
+    // obeying signals
   }
 
   render(ctx: CanvasRenderingContext2D): void {

@@ -72,7 +72,7 @@ const ctx = canvas.getContext("2d")!;
 const scene = new Scene();
 const roads = new Roads(scene);
 const signals = new Signals(scene);
-const cars = new Cars(scene);
+const cars = new Cars(scene, signals);
 
 // render order: Roads → Cars → Signals
 const sim = new Simulation(signals, cars, [roads, cars, signals]);
