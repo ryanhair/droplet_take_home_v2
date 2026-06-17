@@ -15,6 +15,81 @@ const api = window.intersection;
 //   api.setTurnChance(Approach.North, TurnDirection.Left, 0.25);
 //
 // Example call (the public API is fully in place by the time this runs):
-api.setSignal(Approach.North, Movement.Through, SignalState.Green);
+// api.setSignal(Approach.North, Movement.Through, SignalState.Green);
+// if (api.demand(Approach.North, Movement.Through)) {}
+
+enum IntersectionState {
+  Stopped,
+  NorthSouth,
+  NorthSouthYellow,
+  EastWest,
+  EastWestYellow,
+}
+
+function getNextState(current: IntersectionState): IntersectionState {
+  if (current === IntersectionState.Stopped) {
+    return IntersectionState.NorthSouth;
+  } else if (current === IntersectionState.NorthSouth) {
+    return IntersectionState.NorthSouthYellow;
+  } else if (current === IntersectionState.NorthSouthYellow) {
+    return IntersectionState.EastWest;
+  } else if (current === IntersectionState.EastWest) {
+    return IntersectionState.EastWestYellow;
+  } else if (current === IntersectionState.EastWestYellow) {
+    return IntersectionState.NorthSouth;
+  } else {
+    return IntersectionState.Stopped;
+  }
+}
+
+function switchSignals(state: IntersectionState): void {
+  switch (state) {
+    case IntersectionState.NorthSouth:
+      api.setSignal(Approach.North, Movement.Through, SignalState.Green);
+      api.setSignal(Approach.South, Movement.Through, SignalState.Green);
+      api.setSignal(Approach.East, Movement.Through, SignalState.Red);
+      api.setSignal(Approach.West, Movement.Through, SignalState.Red);
+      break;
+    case IntersectionState.NorthSouthYellow:
+      api.setSignal(Approach.North, Movement.Through, SignalState.Yellow);
+      api.setSignal(Approach.South, Movement.Through, SignalState.Yellow);
+      api.setSignal(Approach.East, Movement.Through, SignalState.Red);
+      api.setSignal(Approach.West, Movement.Through, SignalState.Red);
+      break;
+    case IntersectionState.EastWest:
+      api.setSignal(Approach.North, Movement.Through, SignalState.Red);
+      api.setSignal(Approach.South, Movement.Through, SignalState.Red);
+      api.setSignal(Approach.East, Movement.Through, SignalState.Green);
+      api.setSignal(Approach.West, Movement.Through, SignalState.Green);
+      break;
+    case IntersectionState.EastWestYellow:
+      api.setSignal(Approach.North, Movement.Through, SignalState.Red);
+      api.setSignal(Approach.South, Movement.Through, SignalState.Red);
+      api.setSignal(Approach.East, Movement.Through, SignalState.Yellow);
+      api.setSignal(Approach.West, Movement.Through, SignalState.Yellow);
+      break;
+    case IntersectionState.Stopped:
+      api.setSignal(Approach.North, Movement.Through, SignalState.Red);
+      api.setSignal(Approach.South, Movement.Through, SignalState.Red);
+      api.setSignal(Approach.East, Movement.Through, SignalState.Red);
+      api.setSignal(Approach.West, Movement.Through, SignalState.Red);
+      break;
+  }
+}
+
+function runTimer(state: IntersectionState) {
+  const next = getNextState(state);
+  if (
+    next === IntersectionState.EastWest ||
+    next === IntersectionState.NorthSouth
+  ) {
+    setTimeout(() => runTimer(next), 7000);
+  } else {
+    setTimeout(() => runTimer(next), 5000);
+  }
+  switchSignals(next);
+}
+
+runTimer(IntersectionState.Stopped);
 
 export {};

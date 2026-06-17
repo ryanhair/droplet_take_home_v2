@@ -16,7 +16,7 @@ import {
   type Scene,
   type SignalView,
 } from "./types";
-import { FAR, HALF, LANE_INNER } from "./scene";
+import { FAR, HALF, LANE_INNER, LANE_OUTER } from "./scene";
 
 const CAR_LEN = 30,
   CAR_WID = 16,
@@ -31,8 +31,10 @@ export interface Car {
   x: number;
   y: number;
   heading: [number, number]; // unit vector along travel
-  speed: number;
+  desiredSpeed: number;
+  currentSpeed: number;
   color: string;
+  lane: number;
 }
 
 // --- Colors (hex + weight of occurrence) ----------------------------------
@@ -123,8 +125,10 @@ export class Cars implements Component {
       x: 0,
       y: 0,
       heading: APPROACH_TO_HEADING[Approach.North],
-      speed: 60,
+      desiredSpeed: 60,
+      currentSpeed: 0,
       color: "#fff",
+      lane: 0,
     };
     this.pool.push(c);
     return c;
@@ -132,6 +136,8 @@ export class Cars implements Component {
 
   private release(c: Car): void {
     c.active = false;
+    c.currentSpeed = 0;
+    c.lane = 0;
   }
 
   private getSpawnInterval(approach: Approach): number {
@@ -143,10 +149,23 @@ export class Cars implements Component {
     return this.scene.legXY(approach, FAR + CAR_LEN, lane);
   }
 
-  private move(c: Car): void {
+  private move(c: Car, dt: number): void {
     const [hx, hy] = c.heading;
-    c.x += hx * c.speed * 0.016; // Assuming 60 FPS
-    c.y += hy * c.speed * 0.016;
+    c.x += hx * c.currentSpeed * dt;
+    c.y += hy * c.currentSpeed * dt;
+  }
+
+  private isBeforeIntersection(c: Car, approach: Approach): boolean {
+    return (
+      (approach === Approach.North &&
+        c.y > this.scene.legXY(approach, HALF, c.lane)[1]) ||
+      (approach === Approach.South &&
+        c.y < this.scene.legXY(approach, HALF, c.lane)[1]) ||
+      (approach === Approach.East &&
+        c.x < this.scene.legXY(approach, HALF, c.lane)[0]) ||
+      (approach === Approach.West &&
+        c.x > this.scene.legXY(approach, HALF, c.lane)[0])
+    );
   }
 
   // --- public mechanism ---------------------------------------------------
@@ -169,15 +188,30 @@ export class Cars implements Component {
     return false;
   }
 
-  private shouldStop(approach: Approach, car: Car, index: number): boolean {
+  private distanceToCar(car: Car, carAhead: Car): number {
+    if (!carAhead) return Infinity;
+    return Math.hypot(car.x - carAhead.x, car.y - carAhead.y);
+  }
+
+  private shouldSlow(approach: Approach, car: Car, carAhead: Car): boolean {
+    // Car should slow down if the car ahead is too close, and the car is moving faster than the car ahead.
+    // min distance is based on the speed of the car relative to the car ahead, converted to a distance.
+    if (carAhead) {
+      const minDistance =
+        CAR_LEN + CAR_GAP + (car.currentSpeed - carAhead.currentSpeed);
+      if (this.distanceToCar(car, carAhead) < minDistance) {
+        return true;
+      }
+    }
     let dist =
       approach === Approach.North || approach === Approach.South
-        ? Math.abs(car.y - this.scene.legXY(approach, HALF, LANE_INNER)[1])
-        : Math.abs(car.x - this.scene.legXY(approach, HALF, LANE_INNER)[0]);
-    dist -= index * (CAR_LEN + CAR_GAP);
+        ? car.y - this.scene.legXY(approach, HALF + CAR_LEN * 2, car.lane)[1]
+        : car.x - this.scene.legXY(approach, HALF + CAR_LEN * 2, car.lane)[0];
+    // dist -= CAR_LEN + CAR_GAP;
     return (
       this.signals.stateOf(approach, Movement.Through) !== SignalState.Green &&
-      dist < 10
+      dist < 100 &&
+      dist > 0
     );
   }
 
@@ -215,9 +249,11 @@ export class Cars implements Component {
         // Spawn a new car
         const car = this.acquire();
         car.active = true;
+        car.lane = Math.random() < 0.5 ? LANE_INNER : LANE_OUTER;
+        car.currentSpeed = car.desiredSpeed;
         data.cars.push(car);
         // Set the initial position and heading of the car
-        const [x, y] = this.getSpawnPosition(approach, LANE_INNER);
+        const [x, y] = this.getSpawnPosition(approach, car.lane);
         car.x = x;
         car.y = y;
         car.heading = APPROACH_TO_HEADING[approach];
@@ -226,13 +262,25 @@ export class Cars implements Component {
       }
       // Move the cars
       // Now we update the positions of all active cars.
-      data.cars.forEach((c, i) => {
-        if (!c.active || this.shouldStop(approach, c, i)) {
-          return;
+      const carsInLane = Object.groupBy(data.cars, (c) => c.lane);
+      for (const cars of Object.values(carsInLane) as [Car[]]) {
+        for (let i = 0; i < cars.length; i++) {
+          const c = cars[i];
+          const carAhead = cars[i - 1];
+          if (this.shouldSlow(approach, c, carAhead)) {
+            c.currentSpeed = Math.max(0, c.currentSpeed - c.desiredSpeed * _dt);
+          } else {
+            c.currentSpeed = Math.min(
+              c.desiredSpeed,
+              c.currentSpeed + c.desiredSpeed * _dt,
+            );
+          }
         }
         // Update the position of the car based on its heading and speed
-        this.move(c);
-      });
+        for (const c of cars) {
+          this.move(c, _dt);
+        }
+      }
     }
 
     // advancing

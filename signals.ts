@@ -58,12 +58,15 @@ function litColor(state: SignalState, blinkOn: boolean): LampColor | null {
 // arch profile along the arm
 const armZ = (p: number): number => POST_TOP_Z + ARCH * Math.sin(Math.PI * p);
 
-type SignalSet = { [Movement.Through]: SignalState; [Movement.Left]: SignalState };
+type SignalSet = {
+  [Movement.Through]: SignalState;
+  [Movement.Left]: SignalState;
+};
 
 export class Signals implements Component, SignalView {
   private state: Record<Approach, SignalSet> = {
-    [Approach.North]: { through: SignalState.Green, left: SignalState.Red },
-    [Approach.South]: { through: SignalState.Green, left: SignalState.Red },
+    [Approach.North]: { through: SignalState.Red, left: SignalState.Red },
+    [Approach.South]: { through: SignalState.Red, left: SignalState.Red },
     [Approach.East]: { through: SignalState.Red, left: SignalState.Red },
     [Approach.West]: { through: SignalState.Red, left: SignalState.Red },
   };
@@ -91,8 +94,7 @@ export class Signals implements Component, SignalView {
   render(ctx: CanvasRenderingContext2D): void {
     // draw poles far-to-near so nearer signals overlap farther ones correctly
     const order = [...APPROACHES].sort(
-      (p, q) =>
-        this.poleDepth(q) - this.poleDepth(p),
+      (p, q) => this.poleDepth(q) - this.poleDepth(p),
     );
     for (const app of order) this.drawSignal(ctx, app);
   }
@@ -223,7 +225,10 @@ export class Signals implements Component, SignalView {
         this.proj3(app, POST_D, h.s, aZ),
         this.proj3(app, POST_D, h.s, topZ),
         "#2c3038",
-        Math.max(1.2, 3.5 * this.scene.pxAt(this.proj3(app, POST_D, h.s, topZ).depth)),
+        Math.max(
+          1.2,
+          3.5 * this.scene.pxAt(this.proj3(app, POST_D, h.s, topZ).depth),
+        ),
       );
 
       // housing as a 3-D quad facing the approach (foreshortens when off-axis)
@@ -235,7 +240,9 @@ export class Signals implements Component, SignalView {
         this.proj3(app, POST_D, h.s - hw, topZ - HEAD_H),
       ];
       ctx.beginPath();
-      corners.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+      corners.forEach((q, i) =>
+        i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y),
+      );
       ctx.closePath();
       ctx.fillStyle = "#0c0d10";
       ctx.fill();
@@ -249,7 +256,15 @@ export class Signals implements Component, SignalView {
       if (state === SignalState.FlashingYellow)
         this.drawLamp(ctx, ind.x, ind.y, ri, "yellow", blinkOn);
       // for red/yellow/green the enum value is itself the lamp-color key
-      else this.drawLamp(ctx, ind.x, ind.y, ri, state as unknown as LampColor, true);
+      else
+        this.drawLamp(
+          ctx,
+          ind.x,
+          ind.y,
+          ri,
+          state as unknown as LampColor,
+          true,
+        );
 
       // only show the head's face lamps when it faces the camera
       const [hx, hy] = this.scene.legXY(app, POST_D, h.s);
@@ -260,7 +275,9 @@ export class Signals implements Component, SignalView {
 
       const r = Math.max(
         3,
-        HEAD_W * 0.4 * this.scene.pxAt(this.proj3(app, POST_D, h.s, midZ).depth),
+        HEAD_W *
+          0.4 *
+          this.scene.pxAt(this.proj3(app, POST_D, h.s, midZ).depth),
       );
       const gap = HEAD_H * 0.3;
       const red = this.proj3(app, POST_D, h.s, midZ + gap);
